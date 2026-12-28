@@ -244,14 +244,14 @@ function setupSheet() {
     .getRange('F11')
     .setFormula(`=IFERROR(UNIQUE(FILTER(${t}!F2:F, ${t}!E2:E="KELUAR")), "")`);
 
-  for (let rowIdx = 11; rowIdx <= 20; rowIdx++) {
+  for (let rowIdx = 11; rowIdx <= 60; rowIdx++) {
     const catFormula =
       `=IF(F${rowIdx}="","",IF(B2="SEMUA",` +
       `SUMIFS(${t}!H:H,${t}!E:E,"KELUAR",${t}!F:F,F${rowIdx}),` +
       `SUMIFS(${t}!H:H,${t}!E:E,"KELUAR",${t}!F:F,F${rowIdx},${t}!B:B,">="&${startDt},${t}!B:B,"<="&${endDt})))`;
     sheetSummary.getRange(`G${rowIdx}`).setFormula(catFormula).setNumberFormat('"Rp "#,##0');
   }
-  sheetSummary.getRange('F10:G20').setBorder(true, true, true, true, true, true, '#e0e0e0', SpreadsheetApp.BorderStyle.SOLID);
+  sheetSummary.getRange('F10:G35').setBorder(true, true, true, true, true, true, '#e0e0e0', SpreadsheetApp.BorderStyle.SOLID);
 
   // 5. Data bantu tersembunyi untuk Grafik Ringkasan Bulanan (kolom K:L)
   sheetSummary.getRange('K1:L4').setValues([
@@ -280,7 +280,7 @@ function setupSheet() {
   const pieChart = sheetSummary
     .newChart()
     .setChartType(Charts.ChartType.PIE)
-    .addRange(sheetSummary.getRange('F10:G20'))
+    .addRange(sheetSummary.getRange('F10:G60'))
     .setNumHeaders(1)
     .setPosition(17, 6, 0, 0)
     .setOption('title', 'Proporsi Pengeluaran per Kategori')
