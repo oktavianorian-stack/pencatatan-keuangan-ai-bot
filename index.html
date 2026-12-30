@@ -7,34 +7,208 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
-    :root { --brand: #6a1b4d; --brand-light: #f6edf3; }
-    body { background-color: #f6f7fb; color: #1e293b; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    .navbar { background-color: #ffffff; }
-    .brand-mark { width: 36px; height: 36px; border-radius: 8px; background-color: var(--brand); color: #fff; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem; }
-    .card { border: 1px solid #e2e8f0; border-radius: 10px; background-color: #ffffff; }
-    .kpi-card { border-top: 3px solid #cbd5e1; transition: transform 0.15s ease, box-shadow 0.15s ease; }
-    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06) !important; }
+    :root {
+      --brand: #6a1b4d;
+      --brand-soft: rgba(106, 27, 77, 0.12);
+      --glass-bg: rgba(255, 255, 255, 0.66);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-shadow: 0 8px 30px rgba(31, 38, 135, 0.07);
+    }
+
+    body {
+      min-height: 100vh;
+      color: #1e293b;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: #eef2f7;
+      background-image:
+        radial-gradient(at 10% 10%, rgba(244, 180, 212, 0.36) 0px, transparent 50%),
+        radial-gradient(at 90% 15%, rgba(165, 198, 255, 0.40) 0px, transparent 50%),
+        radial-gradient(at 80% 85%, rgba(167, 243, 208, 0.32) 0px, transparent 50%),
+        radial-gradient(at 15% 85%, rgba(253, 230, 138, 0.25) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
+
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.72);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      backdrop-filter: blur(16px) saturate(150%);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .kpi-card {
+      border-top: 3px solid rgba(203, 213, 225, 0.9);
+    }
+    .kpi-card:hover {
+      transform: translateY(-3px);
+    }
     .kpi-income { border-top-color: #16a34a; }
     .kpi-saving { border-top-color: #2563eb; }
     .kpi-expense { border-top-color: #dc2626; }
     .kpi-balance { border-top-color: var(--brand); }
-    .rank-item { cursor: pointer; border-radius: 8px; padding: 10px 12px; transition: background-color 0.15s ease; }
-    .rank-item:hover { background-color: #f8fafc; }
-    .rank-item.active { background-color: var(--brand-light); outline: 1px solid #d8b4cb; }
-    .rank-badge { width: 26px; height: 26px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.78rem; flex-shrink: 0; }
-    .rank-1 { background-color: #fee2e2; color: #b91c1c; }
-    .rank-2 { background-color: #ffedd5; color: #c2410c; }
-    .rank-3 { background-color: #fef3c7; color: #b45309; }
-    .rank-other { background-color: #f1f5f9; color: #475569; }
-    .progress { height: 6px; background-color: #f1f5f9; border-radius: 99px; }
-    .chart-wrap { position: relative; height: 250px; }
-    .nav-pills .nav-link { color: #475569; font-size: 0.85rem; font-weight: 600; padding: 6px 12px; border-radius: 8px; }
-    .nav-pills .nav-link.active { background-color: var(--brand); color: #ffffff; }
-    .trx-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.73rem; color: #94a3b8; }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #6a1b4d, #9d2b6b);
+      color: #fff;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 12px rgba(106, 27, 77, 0.28);
+    }
+
+    .btn, .form-select, .form-control {
+      border-radius: 10px;
+      transition: transform 0.14s ease, background-color 0.15s ease;
+    }
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .glass-input {
+      background: rgba(255, 255, 255, 0.72) !important;
+      border: 1px solid rgba(203, 213, 225, 0.8) !important;
+    }
+
+    .rank-item {
+      cursor: pointer;
+      border-radius: 12px;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .rank-item:hover {
+      background-color: rgba(255, 255, 255, 0.65);
+      border-color: rgba(255, 255, 255, 0.9);
+      transform: translateX(3px);
+    }
+    .rank-item.active {
+      background-color: var(--brand-soft);
+      border-color: rgba(106, 27, 77, 0.35);
+    }
+
+    .rank-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+    .rank-1 { background-color: rgba(254, 226, 226, 0.9); color: #b91c1c; }
+    .rank-2 { background-color: rgba(255, 237, 213, 0.9); color: #c2410c; }
+    .rank-3 { background-color: rgba(254, 243, 199, 0.9); color: #b45309; }
+    .rank-other { background-color: rgba(241, 245, 249, 0.9); color: #475569; }
+
+    .progress {
+      height: 6px;
+      background-color: rgba(148, 163, 184, 0.18);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .chart-wrap { position: relative; height: 245px; }
+
+    .nav-pills .nav-link {
+      color: #475569;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 9px;
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.14s ease;
+    }
+    .nav-pills .nav-link:hover {
+      background-color: rgba(255, 255, 255, 0.65);
+    }
+    .nav-pills .nav-link.active {
+      background-color: var(--brand);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(106, 27, 77, 0.25);
+    }
+
+    .wallet-row {
+      background: transparent !important;
+      border-color: rgba(203, 213, 225, 0.45) !important;
+      transition: background-color 0.15s ease;
+    }
+    .wallet-row:hover {
+      background: rgba(255, 255, 255, 0.45) !important;
+    }
+
+    .table > :not(caption) > * > * {
+      background-color: transparent;
+      border-bottom-color: rgba(203, 213, 225, 0.45);
+    }
+    .table-hover > tbody > tr {
+      transition: background-color 0.14s ease;
+    }
+    .table-hover > tbody > tr:hover > * {
+      background-color: rgba(255, 255, 255, 0.55);
+    }
+    .sticky-glass-head th {
+      background: rgba(248, 250, 252, 0.88) !important;
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+
+    .modal-content {
+      background: rgba(255, 255, 255, 0.88);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+    }
+
+    .trx-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.73rem;
+      color: #64748b;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-in {
+      animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .anim-d1 { animation-delay: 0.04s; }
+    .anim-d2 { animation-delay: 0.08s; }
+    .anim-d3 { animation-delay: 0.12s; }
+    .anim-d4 { animation-delay: 0.16s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anim-in, .glass-card, .rank-item, .progress-bar {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 <body>
-  <nav class="navbar navbar-expand-lg border-bottom sticky-top">
+  <nav class="navbar navbar-expand-lg glass-nav sticky-top">
     <div class="container-fluid px-3 px-lg-4 py-1">
       <a class="navbar-brand d-flex align-items-center gap-2" href="#">
         <span class="brand-mark">Rp</span>
@@ -44,50 +218,50 @@
         </div>
       </a>
       <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
-        <select id="monthFilter" class="form-select form-select-sm w-auto fw-semibold">
+        <select id="monthFilter" class="form-select form-select-sm w-auto fw-semibold glass-input">
           <option value="SEMUA">Semua Bulan</option>
         </select>
         <button class="btn btn-sm text-white fw-semibold px-3" style="background-color:#6a1b4d" onclick="openAddModal()">+ Catat Transaksi</button>
         <button id="btnAutoRefresh" class="btn btn-sm btn-outline-success" onclick="toggleAutoRefresh()" title="Sinkron otomatis setiap 15 detik">Auto: ON (15s)</button>
-        <button id="btnRefresh" class="btn btn-sm btn-outline-secondary" onclick="loadDashboard()">Muat Ulang</button>
-        <button id="btnConfig" class="btn btn-sm btn-outline-dark" onclick="openConfigModal()">Pengaturan</button>
+        <button id="btnRefresh" class="btn btn-sm btn-outline-secondary glass-input" onclick="loadDashboard()">Muat Ulang</button>
+        <button id="btnConfig" class="btn btn-sm btn-outline-dark glass-input" onclick="openConfigModal()">Pengaturan</button>
       </div>
     </div>
   </nav>
 
   <main class="container-fluid px-3 px-lg-4 py-4">
-    <div id="setupBanner" class="alert alert-warning d-none d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4" role="alert">
+    <div id="setupBanner" class="alert alert-warning d-none d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4 glass-card" role="alert">
       <div><strong>Belum terhubung ke Google Sheets.</strong> Klik tombol di samping untuk memasukkan URL Web App (<code>/exec</code>) Anda.</div>
       <button class="btn btn-sm btn-warning fw-semibold" onclick="openConfigModal()">Hubungkan Sekarang</button>
     </div>
 
     <div class="row g-3 mb-4">
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card kpi-card kpi-income shadow-sm h-100"><div class="card-body">
+      <div class="col-12 col-sm-6 col-xl-3 anim-in anim-d1">
+        <div class="card glass-card kpi-card kpi-income h-100"><div class="card-body">
           <div class="d-flex justify-content-between align-items-center">
             <span class="text-uppercase text-success fw-bold" style="font-size:0.75rem;">Pemasukan</span>
-            <span id="badgePeriod" class="badge bg-light text-secondary border">Bulan ini</span>
+            <span id="badgePeriod" class="badge bg-white text-secondary border">Bulan ini</span>
           </div>
           <h3 id="kpiIncome" class="fw-bold mt-2 mb-1">Rp 0</h3>
           <small id="subIncome" class="text-muted">0 transaksi masuk</small>
         </div></div>
       </div>
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card kpi-card kpi-saving shadow-sm h-100"><div class="card-body">
+      <div class="col-12 col-sm-6 col-xl-3 anim-in anim-d2">
+        <div class="card glass-card kpi-card kpi-saving h-100"><div class="card-body">
           <span class="text-uppercase text-primary fw-bold" style="font-size:0.75rem;">Tabungan / Investasi</span>
           <h3 id="kpiSaving" class="fw-bold mt-2 mb-1">Rp 0</h3>
           <small class="text-muted">Alokasi aset periode ini</small>
         </div></div>
       </div>
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card kpi-card kpi-expense shadow-sm h-100"><div class="card-body">
+      <div class="col-12 col-sm-6 col-xl-3 anim-in anim-d3">
+        <div class="card glass-card kpi-card kpi-expense h-100"><div class="card-body">
           <span class="text-uppercase text-danger fw-bold" style="font-size:0.75rem;">Pengeluaran</span>
           <h3 id="kpiExpenses" class="fw-bold mt-2 mb-1">Rp 0</h3>
           <small id="subExpenses" class="text-muted">0 transaksi keluar</small>
         </div></div>
       </div>
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card kpi-card kpi-balance shadow-sm h-100"><div class="card-body">
+      <div class="col-12 col-sm-6 col-xl-3 anim-in anim-d4">
+        <div class="card glass-card kpi-card kpi-balance h-100"><div class="card-body">
           <span class="text-uppercase fw-bold" style="font-size:0.75rem; color:#6a1b4d;">Sisa Bulan Ini</span>
           <h3 id="kpiBalance" class="fw-bold mt-2 mb-1">Rp 0</h3>
           <small class="text-muted">Pemasukan - Invest - Keluar</small>
@@ -96,16 +270,16 @@
     </div>
 
     <div class="row g-3 mb-4">
-      <div class="col-12 col-lg-5">
-        <div class="card shadow-sm h-100">
-          <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+      <div class="col-12 col-lg-5 anim-in anim-d2">
+        <div class="card glass-card h-100">
+          <div class="card-header bg-transparent border-bottom border-light py-3 d-flex justify-content-between align-items-center">
             <div>
               <h6 class="mb-0 fw-bold">Peringkat Pengeluaran Terbanyak</h6>
               <small class="text-muted">Klik kategori untuk menyaring daftar transaksi</small>
             </div>
             <button id="btnResetCat" class="btn btn-sm btn-light border d-none" onclick="clearCategoryFilter()">Reset Filter</button>
           </div>
-          <div class="card-body pt-2" style="max-height: 330px; overflow-y: auto;">
+          <div class="card-body pt-2" style="max-height: 335px; overflow-y: auto;">
             <div id="rankingList" class="d-flex flex-column gap-1">
               <div class="text-center text-muted py-4 small">Belum ada data pengeluaran.</div>
             </div>
@@ -113,9 +287,9 @@
         </div>
       </div>
 
-      <div class="col-12 col-lg-4">
-        <div class="card shadow-sm h-100">
-          <div class="card-header bg-white py-3">
+      <div class="col-12 col-lg-4 anim-in anim-d3">
+        <div class="card glass-card h-100">
+          <div class="card-header bg-transparent border-bottom border-light py-3">
             <h6 class="mb-0 fw-bold">Distribusi Pengeluaran</h6>
             <small class="text-muted">Persentase per kategori pada bulan terpilih</small>
           </div>
@@ -125,27 +299,27 @@
         </div>
       </div>
 
-      <div class="col-12 col-lg-3">
-        <div class="card shadow-sm h-100">
-          <div class="card-header bg-white py-3">
+      <div class="col-12 col-lg-3 anim-in anim-d4">
+        <div class="card glass-card h-100">
+          <div class="card-header bg-transparent border-bottom border-light py-3">
             <h6 class="mb-0 fw-bold">Posisi Saldo Saat Ini</h6>
             <small class="text-muted">Akumulasi keseluruhan</small>
           </div>
           <div class="card-body p-0">
             <ul class="list-group list-group-flush">
-              <li class="list-group-item d-flex justify-content-between align-items-center py-2"><span class="text-muted small">Uang Tunai (Cash)</span><span id="walletTunai" class="fw-semibold">Rp 0</span></li>
-              <li class="list-group-item d-flex justify-content-between align-items-center py-2"><span class="text-muted small">Rekening Bank</span><span id="walletBank" class="fw-semibold">Rp 0</span></li>
-              <li class="list-group-item d-flex justify-content-between align-items-center py-2 bg-light"><span class="fw-bold small">Total Kas Tersedia</span><span id="walletKas" class="fw-bold text-success">Rp 0</span></li>
-              <li class="list-group-item d-flex justify-content-between align-items-center py-2"><span class="text-muted small">Portofolio Investasi</span><span id="walletInvest" class="fw-semibold text-primary">Rp 0</span></li>
-              <li class="list-group-item d-flex justify-content-between align-items-center py-2" style="background-color:#f6edf3;"><span class="fw-bold small" style="color:#6a1b4d;">Total Kekayaan</span><span id="walletKekayaan" class="fw-bold" style="color:#6a1b4d;">Rp 0</span></li>
+              <li class="list-group-item wallet-row d-flex justify-content-between align-items-center py-2"><span class="text-muted small">Uang Tunai (Cash)</span><span id="walletTunai" class="fw-semibold">Rp 0</span></li>
+              <li class="list-group-item wallet-row d-flex justify-content-between align-items-center py-2"><span class="text-muted small">Rekening Bank</span><span id="walletBank" class="fw-semibold">Rp 0</span></li>
+              <li class="list-group-item wallet-row d-flex justify-content-between align-items-center py-2" style="background: rgba(22, 163, 74, 0.08) !important;"><span class="fw-bold small">Total Kas Tersedia</span><span id="walletKas" class="fw-bold text-success">Rp 0</span></li>
+              <li class="list-group-item wallet-row d-flex justify-content-between align-items-center py-2"><span class="text-muted small">Portofolio Investasi</span><span id="walletInvest" class="fw-semibold text-primary">Rp 0</span></li>
+              <li class="list-group-item wallet-row d-flex justify-content-between align-items-center py-2" style="background: rgba(106, 27, 77, 0.10) !important;"><span class="fw-bold small" style="color:#6a1b4d;">Total Kekayaan</span><span id="walletKekayaan" class="fw-bold" style="color:#6a1b4d;">Rp 0</span></li>
             </ul>
             <div class="p-3"><div class="chart-wrap" style="height: 115px;"><canvas id="barChart"></canvas></div></div>
           </div>
         </div>
       </div>
     </div>
-    <div class="card shadow-sm">
-      <div class="card-header bg-white py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div class="card glass-card anim-in anim-d4">
+      <div class="card-header bg-transparent border-bottom border-light py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
         <ul class="nav nav-pills" id="typeTabs">
           <li class="nav-item"><button class="nav-link active" data-type="ALL">Semua</button></li>
           <li class="nav-item"><button class="nav-link" data-type="KELUAR">Pengeluaran</button></li>
@@ -154,8 +328,8 @@
           <li class="nav-item"><button class="nav-link" data-type="MUTASI">Pindah Saldo</button></li>
         </ul>
         <div class="d-flex flex-wrap align-items-center gap-2">
-          <input id="searchInput" type="text" class="form-control form-control-sm" style="width: 210px;" placeholder="Cari keterangan / kategori..." />
-          <select id="akunFilter" class="form-select form-select-sm w-auto">
+          <input id="searchInput" type="text" class="form-control form-control-sm glass-input" style="width: 210px;" placeholder="Cari keterangan / kategori..." />
+          <select id="akunFilter" class="form-select form-select-sm w-auto glass-input">
             <option value="ALL">Semua Akun</option>
             <option value="TUNAI">Tunai</option>
             <option value="BANK">Bank</option>
@@ -165,7 +339,7 @@
       <div class="card-body p-0">
         <div class="table-responsive" style="max-height: 460px;">
           <table class="table table-hover align-middle mb-0">
-            <thead class="table-light sticky-top small text-uppercase text-muted">
+            <thead class="sticky-top sticky-glass-head small text-uppercase text-muted">
               <tr>
                 <th class="ps-3">Tanggal</th><th>Tipe</th><th>Akun</th><th>Kategori</th><th>Keterangan</th><th class="text-end">Nominal</th><th class="text-center pe-3">Aksi</th>
               </tr>
@@ -176,7 +350,7 @@
           </table>
         </div>
       </div>
-      <div class="card-footer bg-white text-muted small d-flex justify-content-between">
+      <div class="card-footer bg-transparent border-top border-light text-muted small d-flex justify-content-between">
         <span id="tableCountInfo">Menampilkan 0 transaksi</span>
         <span>Total keseluruhan: <strong id="totalTrxCount">0</strong> transaksi</span>
       </div>
@@ -185,12 +359,12 @@
 
   <div class="modal fade" id="configModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
-      <div class="modal-header"><h5 class="modal-title fw-bold">Pengaturan Koneksi Google Sheets</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-header border-0 pb-1"><h5 class="modal-title fw-bold">Pengaturan Koneksi Google Sheets</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
       <div class="modal-body">
         <label class="form-label small text-muted">Tempel URL Web App Apps Script (<code>https://script.google.com/macros/s/.../exec</code>) Anda.</label>
-        <input id="apiUrlInput" type="url" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" />
+        <input id="apiUrlInput" type="url" class="form-control glass-input" placeholder="https://script.google.com/macros/s/.../exec" />
       </div>
-      <div class="modal-footer">
+      <div class="modal-footer border-0 pt-1">
         <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
         <button type="button" class="btn text-white" style="background-color:#6a1b4d" onclick="saveConfigUrl()">Simpan &amp; Muat Data</button>
       </div>
@@ -199,12 +373,12 @@
 
   <div class="modal fade" id="addModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
-      <div class="modal-header"><h5 class="modal-title fw-bold">Catat Transaksi Baru</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-header border-0 pb-1"><h5 class="modal-title fw-bold">Catat Transaksi Baru</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
       <div class="modal-body">
         <div class="row g-2 mb-3">
           <div class="col-6">
             <label class="form-label small fw-semibold">Jenis Transaksi</label>
-            <select id="addTipe" class="form-select">
+            <select id="addTipe" class="form-select glass-input">
               <option value="keluar">Pengeluaran</option><option value="masuk">Pemasukan</option>
               <option value="invest">Investasi</option><option value="cair invest">Cairkan Investasi</option>
               <option value="ambil">Tarik Tunai (Bank ke Cash)</option><option value="setor">Setor Tunai (Cash ke Bank)</option>
@@ -212,13 +386,13 @@
           </div>
           <div class="col-6">
             <label class="form-label small fw-semibold">Sumber / Akun</label>
-            <select id="addAkun" class="form-select"><option value="cash">Tunai (Cash)</option><option value="tf">Bank (Non-Tunai)</option></select>
+            <select id="addAkun" class="form-select glass-input"><option value="cash">Tunai (Cash)</option><option value="tf">Bank (Non-Tunai)</option></select>
           </div>
         </div>
-        <div class="mb-3"><label class="form-label small fw-semibold">Nominal (Rp)</label><input id="addNominal" type="number" min="1" class="form-control" placeholder="Contoh: 25000" /></div>
-        <div><label class="form-label small fw-semibold">Kategori &amp; Keterangan</label><input id="addKet" type="text" class="form-control" placeholder="Contoh: Makan siang nasi padang" /></div>
+        <div class="mb-3"><label class="form-label small fw-semibold">Nominal (Rp)</label><input id="addNominal" type="number" min="1" class="form-control glass-input" placeholder="Contoh: 25000" /></div>
+        <div><label class="form-label small fw-semibold">Kategori &amp; Keterangan</label><input id="addKet" type="text" class="form-control glass-input" placeholder="Contoh: Makan siang nasi padang" /></div>
       </div>
-      <div class="modal-footer">
+      <div class="modal-footer border-0 pt-1">
         <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
         <button type="button" id="btnSubmitAdd" class="btn text-white" style="background-color:#6a1b4d" onclick="submitNewTransaction()">Simpan</button>
       </div>
@@ -236,7 +410,9 @@
     const STORAGE_KEY = 'keuangan_webapp_url';
     const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
     let allTransactions = [], selectedTypeTab = 'ALL', selectedCategory = '';
+    let autoRefreshEnabled = true, lastDataSig = '';
     let barChartInst = null, pieChartInst = null, configModalObj = null, addModalObj = null, toastObj = null;
+    const prevNumbers = {};
 
     function showToast(msg) { document.getElementById('toastMsg').textContent = msg; toastObj.show(); }
     function getApiUrl() {
@@ -246,6 +422,28 @@
       return localStorage.getItem(STORAGE_KEY) || '';
     }
     function formatRupiah(num) { return 'Rp ' + Number(num || 0).toLocaleString('id-ID'); }
+
+    function animateValue(elId, targetVal) {
+      const el = document.getElementById(elId);
+      const startVal = prevNumbers[elId] || 0;
+      if (startVal === targetVal) { el.textContent = formatRupiah(targetVal); return; }
+      prevNumbers[elId] = targetVal;
+      const duration = 380, startTime = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = formatRupiah(Math.round(startVal + (targetVal - startVal) * eased));
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function toggleAutoRefresh() {
+      autoRefreshEnabled = !autoRefreshEnabled;
+      const b = document.getElementById('btnAutoRefresh');
+      b.textContent = autoRefreshEnabled ? 'Auto: ON (15s)' : 'Auto: OFF';
+      b.className = autoRefreshEnabled ? 'btn btn-sm btn-outline-success' : 'btn btn-sm btn-outline-secondary glass-input';
+    }
     function openConfigModal() { document.getElementById('apiUrlInput').value = getApiUrl(); configModalObj.show(); }
     function saveConfigUrl() {
       const val = document.getElementById('apiUrlInput').value.trim();
@@ -259,20 +457,14 @@
       else { selectedCategory = cat; document.getElementById('btnResetCat').classList.remove('d-none'); renderDashboard(); }
     }
 
-    let autoRefreshEnabled = true;
-    let autoRefreshTimer = null;
-
-    function toggleAutoRefresh() {
-      autoRefreshEnabled = !autoRefreshEnabled;
-      const b = document.getElementById('btnAutoRefresh');
-      b.textContent = autoRefreshEnabled ? 'Auto: ON (15s)' : 'Auto: OFF';
-      b.className = autoRefreshEnabled ? 'btn btn-sm btn-outline-success' : 'btn btn-sm btn-outline-secondary';
-    }
-
-    function applyDashboardData(data) {
+    function applyDashboardData(data, silent) {
       if (!data || data.status !== 'ok') throw new Error((data && data.message) || 'Gagal memuat data');
-      allTransactions = data.transactions || [];
+      const incoming = data.transactions || [];
+      const sig = incoming.length + '|' + (incoming.length ? incoming[incoming.length - 1].id : '');
       document.getElementById('lastUpdated').textContent = 'Sinkron: ' + (data.timestamp || 'Baru saja');
+      if (silent && sig === lastDataSig) return;
+      lastDataSig = sig;
+      allTransactions = incoming;
       populateMonthFilter();
       renderDashboard();
     }
@@ -287,7 +479,7 @@
       if (IS_GAS) {
         google.script.run
           .withSuccessHandler((data) => {
-            try { applyDashboardData(data); } catch (e) { if (!silent) showToast(e.message); }
+            try { applyDashboardData(data, silent); } catch (e) { if (!silent) showToast(e.message); }
             btn.textContent = 'Muat Ulang'; btn.disabled = false;
           })
           .withFailureHandler((err) => {
@@ -301,7 +493,7 @@
       try {
         const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=dashboard');
         const data = await res.json();
-        applyDashboardData(data);
+        applyDashboardData(data, silent);
       } catch (err) { if (!silent) showToast('Gagal memuat data: ' + err.message); }
       finally { btn.textContent = 'Muat Ulang'; btn.disabled = false; }
     }
@@ -341,12 +533,12 @@
       const mStats = computeStats(monthList), allStats = computeStats(allTransactions);
 
       document.getElementById('badgePeriod').textContent = monthVal === 'SEMUA' ? 'Semua' : monthVal;
-      document.getElementById('kpiIncome').textContent = formatRupiah(mStats.masuk);
+      animateValue('kpiIncome', mStats.masuk);
       document.getElementById('subIncome').textContent = `${mStats.countMasuk} transaksi masuk`;
-      document.getElementById('kpiSaving').textContent = formatRupiah(mStats.totalInvest);
-      document.getElementById('kpiExpenses').textContent = formatRupiah(mStats.keluar);
+      animateValue('kpiSaving', mStats.totalInvest);
+      animateValue('kpiExpenses', mStats.keluar);
       document.getElementById('subExpenses').textContent = `${mStats.countKeluar} transaksi keluar`;
-      document.getElementById('kpiBalance').textContent = formatRupiah(mStats.balanceMonth);
+      animateValue('kpiBalance', mStats.balanceMonth);
 
       document.getElementById('walletTunai').textContent = formatRupiah(allStats.saldoTunai);
       document.getElementById('walletBank').textContent = formatRupiah(allStats.saldoBank);
@@ -382,8 +574,8 @@
       if (barChartInst) barChartInst.destroy();
       barChartInst = new Chart(document.getElementById('barChart'), {
         type: 'bar',
-        data: { labels: ['Masuk', 'Invest', 'Keluar'], datasets: [{ data: [mStats.masuk, mStats.totalInvest, mStats.keluar], backgroundColor: ['#16a34a', '#2563eb', '#dc2626'], borderRadius: 5 }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { font: { size: 11 } } }, y: { beginAtZero: true, ticks: { display: false }, grid: { display: false } } } },
+        data: { labels: ['Masuk', 'Invest', 'Keluar'], datasets: [{ data: [mStats.masuk, mStats.totalInvest, mStats.keluar], backgroundColor: ['#16a34a', '#2563eb', '#dc2626'], borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, animation: { duration: 350 }, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { font: { size: 11 } } }, y: { beginAtZero: true, ticks: { display: false }, grid: { display: false } } } },
       });
 
       const entries = Object.entries(mStats.catOut).sort((a, b) => b[1] - a[1]);
@@ -391,9 +583,9 @@
       if (pieChartInst) pieChartInst.destroy();
       pieChartInst = new Chart(document.getElementById('pieChart'), {
         type: 'doughnut',
-        data: { labels: entries.length ? entries.map((e) => e[0]) : ['Belum ada data'], datasets: [{ data: entries.length ? entries.map((e) => e[1]) : [1], backgroundColor: entries.length ? entries.map((_, i) => palette[i % palette.length]) : ['#e2e8f0'], borderWidth: 2, borderColor: '#ffffff' }] },
+        data: { labels: entries.length ? entries.map((e) => e[0]) : ['Belum ada data'], datasets: [{ data: entries.length ? entries.map((e) => e[1]) : [1], backgroundColor: entries.length ? entries.map((_, i) => palette[i % palette.length]) : ['#e2e8f0'], borderWidth: 2, borderColor: 'rgba(255,255,255,0.85)' }] },
         options: {
-          responsive: true, maintainAspectRatio: false, cutout: '62%',
+          responsive: true, maintainAspectRatio: false, cutout: '62%', animation: { duration: 400 },
           onClick: (_, el) => { if (el.length > 0 && entries.length > 0) toggleCategoryFilter(entries[el[0].index][0]); },
           plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } }, tooltip: { callbacks: { label: (c) => entries.length ? ` ${c.label}: ${formatRupiah(c.raw)}` : ' Belum ada data' } } },
         },
@@ -435,10 +627,7 @@
     function sendWebCommand(cmd) {
       if (IS_GAS) {
         return new Promise((resolve, reject) => {
-          google.script.run
-            .withSuccessHandler(resolve)
-            .withFailureHandler(reject)
-            .runWebCommand(cmd);
+          google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).runWebCommand(cmd);
         });
       }
       const url = getApiUrl();
@@ -481,7 +670,7 @@
         });
       });
       loadDashboard();
-      autoRefreshTimer = setInterval(() => {
+      setInterval(() => {
         if (autoRefreshEnabled && !document.hidden && getApiUrl()) {
           loadDashboard(true);
         }
