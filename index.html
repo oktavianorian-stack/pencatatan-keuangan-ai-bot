@@ -48,6 +48,7 @@
           <option value="SEMUA">Semua Bulan</option>
         </select>
         <button class="btn btn-sm text-white fw-semibold px-3" style="background-color:#6a1b4d" onclick="openAddModal()">+ Catat Transaksi</button>
+        <button id="btnAutoRefresh" class="btn btn-sm btn-outline-success" onclick="toggleAutoRefresh()" title="Sinkron otomatis setiap 15 detik">Auto: ON (15s)</button>
         <button id="btnRefresh" class="btn btn-sm btn-outline-secondary" onclick="loadDashboard()">Muat Ulang</button>
         <button class="btn btn-sm btn-outline-dark" onclick="openConfigModal()">Pengaturan</button>
       </div>
@@ -256,11 +257,21 @@
       else { selectedCategory = cat; document.getElementById('btnResetCat').classList.remove('d-none'); renderDashboard(); }
     }
 
-    async function loadDashboard() {
+    let autoRefreshEnabled = true;
+    let autoRefreshTimer = null;
+
+    function toggleAutoRefresh() {
+      autoRefreshEnabled = !autoRefreshEnabled;
+      const b = document.getElementById('btnAutoRefresh');
+      b.textContent = autoRefreshEnabled ? 'Auto: ON (15s)' : 'Auto: OFF';
+      b.className = autoRefreshEnabled ? 'btn btn-sm btn-outline-success' : 'btn btn-sm btn-outline-secondary';
+    }
+
+    async function loadDashboard(silent) {
       const url = getApiUrl(), banner = document.getElementById('setupBanner');
       if (!url) { banner.classList.remove('d-none'); return; }
       banner.classList.add('d-none');
-      const btn = document.getElementById('btnRefresh'); btn.textContent = 'Memuat...'; btn.disabled = true;
+      const btn = document.getElementById('btnRefresh'); if (!silent) { btn.textContent = 'Memuat...'; btn.disabled = true; }
       try {
         const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=dashboard');
         const data = await res.json();
@@ -268,7 +279,7 @@
         allTransactions = data.transactions || [];
         document.getElementById('lastUpdated').textContent = 'Sinkron: ' + (data.timestamp || 'Baru saja');
         populateMonthFilter(); renderDashboard();
-      } catch (err) { showToast('Gagal memuat data: ' + err.message); }
+      } catch (err) { if (!silent) showToast('Gagal memuat data: ' + err.message); }
       finally { btn.textContent = 'Muat Ulang'; btn.disabled = false; }
     }
 
@@ -438,6 +449,11 @@
         });
       });
       loadDashboard();
+      autoRefreshTimer = setInterval(() => {
+        if (autoRefreshEnabled && !document.hidden && getApiUrl()) {
+          loadDashboard(true);
+        }
+      }, 15000);
     });
   </script>
 </body>
