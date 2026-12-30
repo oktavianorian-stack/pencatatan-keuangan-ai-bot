@@ -205,9 +205,159 @@
         transition: none !important;
       }
     }
+
+    /* Custom Money Cursors (inline SVG, 0ms load, 0 lag) */
+    body {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpolygon points='2,2 2,14 6,11 11,11' fill='%23111' stroke='%23fff' stroke-width='1'/%3E%3Ctext x='11' y='28' font-family='Arial Black,sans-serif' font-size='22' font-weight='900' fill='%2316a34a' stroke='%23064e3b' stroke-width='1.2'%3E$%3C/text%3E%3C/svg%3E") 2 2, auto;
+    }
+    a, button, select, .rank-item, .nav-link, .form-select {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='10' cy='10' r='8' fill='%23facc15' stroke='%23b45309' stroke-width='1.5'/%3E%3Crect x='9' y='5' width='2.2' height='10' fill='%23b45309'/%3E%3Ctext x='13' y='29' font-family='Arial Black,sans-serif' font-size='19' font-weight='900' fill='%2316a34a' stroke='%23064e3b' stroke-width='1'%3E$%3C/text%3E%3C/svg%3E") 10 4, pointer !important;
+    }
+    input[type="text"], input[type="number"], input[type="url"] {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M3 14 L12 3 L14 5 L6 14 Z' fill='%23f8fafc' stroke='%231e293b' stroke-width='1.2'/%3E%3Ctext x='11' y='28' font-family='Arial Black,sans-serif' font-size='21' font-weight='900' fill='%2316a34a' stroke='%23064e3b' stroke-width='1.2'%3E$%3C/text%3E%3C/svg%3E") 3 14, text;
+    }
+    .btn-outline-danger {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M3 3 L11 11 M11 3 L3 11' stroke='%23dc2626' stroke-width='3' stroke-linecap='round'/%3E%3Ctext x='11' y='28' font-family='Arial Black,sans-serif' font-size='21' font-weight='900' fill='%2316a34a' stroke='%23064e3b' stroke-width='1.2'%3E$%3C/text%3E%3C/svg%3E") 7 7, pointer !important;
+    }
+    body.is-loading, body.is-loading * {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 2 H14 L9 8 L14 14 H4 L9 8 Z' fill='%23f8fafc' stroke='%231e293b' stroke-width='1.4'/%3E%3Ctext x='11' y='28' font-family='Arial Black,sans-serif' font-size='21' font-weight='900' fill='%2316a34a' stroke='%23064e3b' stroke-width='1.2'%3E$%3C/text%3E%3C/svg%3E") 9 8, wait !important;
+    }
+
+    /* Maskot Kucing Penghitung Uang (GPU-only CSS animations) */
+    #moneyCatWidget {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      pointer-events: none;
+    }
+    #moneyCatBubble {
+      pointer-events: auto;
+      max-width: 240px;
+      background: rgba(255, 255, 255, 0.88);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      color: #1e293b;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #moneyCatBtn {
+      pointer-events: auto;
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.76);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #moneyCatBtn:hover { transform: scale(1.06) translateY(-2px); }
+    #moneyCatBtn:active { transform: scale(0.95); }
+    @keyframes catBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes pawCount {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-14deg); }
+    }
+    .cat-body-anim { animation: catBob 2.2s ease-in-out infinite; transform-origin: center; }
+    .cat-paw-anim { animation: pawCount 0.7s ease-in-out infinite; transform-origin: 42px 46px; }
+    @keyframes coinPop {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      100% { opacity: 0; transform: translateY(-34px) scale(1.15); }
+    }
+    .coin-pop {
+      position: absolute;
+      top: -6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ca8a04;
+      pointer-events: none;
+      animation: coinPop 0.75s ease-out forwards;
+    }
+
+    /* Interactive Liquid Background (GPU-only translate3d, 0 lag) */
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .bg-blob {
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform;
+      opacity: 0.55;
+    }
+    .bg-blob-1 {
+      width: 420px; height: 420px;
+      top: -90px; left: -80px;
+      background: radial-gradient(circle, rgba(244, 180, 212, 0.75) 0%, transparent 70%);
+      animation: floatBlob1 16s ease-in-out infinite alternate;
+    }
+    .bg-blob-2 {
+      width: 460px; height: 460px;
+      top: 10%; right: -100px;
+      background: radial-gradient(circle, rgba(165, 198, 255, 0.75) 0%, transparent 70%);
+      animation: floatBlob2 20s ease-in-out infinite alternate;
+    }
+    .bg-blob-3 {
+      width: 380px; height: 380px;
+      bottom: -80px; left: 30%;
+      background: radial-gradient(circle, rgba(167, 243, 208, 0.68) 0%, transparent 70%);
+      animation: floatBlob3 18s ease-in-out infinite alternate;
+    }
+    #cursorGlow {
+      position: absolute;
+      top: 0; left: 0;
+      width: 340px; height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(157, 43, 107, 0.16) 0%, rgba(56, 189, 248, 0.10) 45%, transparent 72%);
+      transform: translate3d(-999px, -999px, 0);
+      will-change: transform;
+      opacity: 0.9;
+    }
+    @keyframes floatBlob1 {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to   { transform: translate3d(60px, 40px, 0) scale(1.08); }
+    }
+    @keyframes floatBlob2 {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to   { transform: translate3d(-70px, 50px, 0) scale(1.06); }
+    }
+    @keyframes floatBlob3 {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to   { transform: translate3d(50px, -45px, 0) scale(1.07); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bg-blob { animation: none !important; }
+      #cursorGlow { display: none; }
+    }
   </style>
 </head>
 <body>
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-blob bg-blob-1"></div>
+    <div class="bg-blob bg-blob-2"></div>
+    <div class="bg-blob bg-blob-3"></div>
+    <div id="cursorGlow"></div>
+  </div>
   <nav class="navbar navbar-expand-lg glass-nav sticky-top">
     <div class="container-fluid px-3 px-lg-4 py-1">
       <a class="navbar-brand d-flex align-items-center gap-2" href="#">
@@ -355,6 +505,11 @@
         <span>Total keseluruhan: <strong id="totalTrxCount">0</strong> transaksi</span>
       </div>
     </div>
+    <footer class="mt-4 py-3 text-center text-muted small">
+      <span class="px-3 py-1.5 rounded-pill" style="background: rgba(255,255,255,0.6); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.85);">
+        &copy; Created by <strong>HAZELNASSS@2026</strong>
+      </span>
+    </footer>
   </main>
 
   <div class="modal fade" id="configModal" tabindex="-1" aria-hidden="true">
@@ -405,6 +560,36 @@
     </div>
   </div>
 
+  <!-- Maskot Kucing Penghitung Uang -->
+  <div id="moneyCatWidget">
+    <div id="moneyCatBubble" class="d-none">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <span id="moneyCatText">Meow! Klik aku untuk hitung cepat!</span>
+        <button type="button" class="btn-close" style="font-size:0.6rem;" onclick="document.getElementById('moneyCatBubble').classList.add('d-none')"></button>
+      </div>
+    </div>
+    <div id="moneyCatBtn" onclick="petMoneyCat()" title="Klik Kucing Kasir!">
+      <svg width="52" height="52" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g class="cat-body-anim">
+          <!-- Telinga & Kepala Kucing -->
+          <polygon points="16,24 20,10 29,18" fill="#f59e0b" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="48,24 44,10 35,18" fill="#f59e0b" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
+          <ellipse cx="32" cy="30" rx="17" ry="14" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+          <!-- Mata & Hidung -->
+          <circle cx="25" cy="28" r="2.3" fill="#1e293b"/>
+          <circle cx="39" cy="28" r="2.3" fill="#1e293b"/>
+          <polygon points="30,32 34,32 32,35" fill="#ec4899"/>
+          <!-- Uang Kertas Hijau di Tangan -->
+          <rect x="14" y="42" width="24" height="12" rx="2" fill="#22c55e" stroke="#14532d" stroke-width="1.8"/>
+          <text x="22" y="51" font-family="Arial,sans-serif" font-size="9" font-weight="bold" fill="#ffffff">Rp</text>
+          <!-- Tangan Kucing Menghitung -->
+          <g class="cat-paw-anim">
+            <ellipse cx="42" cy="46" rx="6" ry="4.5" fill="#fde68a" stroke="#92400e" stroke-width="1.8"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const STORAGE_KEY = 'keuangan_webapp_url';
@@ -438,6 +623,33 @@
       requestAnimationFrame(step);
     }
 
+    function petMoneyCat() {
+      const btn = document.getElementById('moneyCatBtn');
+      const bubble = document.getElementById('moneyCatBubble');
+      const txt = document.getElementById('moneyCatText');
+      const allStats = computeStats(allTransactions);
+      const msgs = [
+        `Meow! Total kas kamu saat ini ${formatRupiah(allStats.totalKas)}.`,
+        `Portofolio investasimu: ${formatRupiah(allStats.totalInvest)}. Tetap konsisten!`,
+        `Total kekayaan tercatat: ${formatRupiah(allStats.totalKekayaan)}.`,
+      ];
+      const topCat = Object.entries(computeStats(allTransactions).catOut).sort((a, b) => b[1] - a[1])[0];
+      if (topCat) {
+        msgs.push(`Pengeluaran terbesarmu di ${topCat[0]} (${formatRupiah(topCat[1])}).`);
+      }
+      txt.textContent = msgs[Math.floor(Math.random() * msgs.length)];
+      bubble.classList.remove('d-none');
+
+      // Pop 2 koin ringan
+      for (let i = 0; i < 2; i++) {
+        const c = document.createElement('span');
+        c.className = 'coin-pop';
+        c.textContent = '$';
+        c.style.left = (20 + i * 22) + 'px';
+        btn.appendChild(c);
+        setTimeout(() => c.remove(), 750);
+      }
+    }
     function toggleAutoRefresh() {
       autoRefreshEnabled = !autoRefreshEnabled;
       const b = document.getElementById('btnAutoRefresh');
@@ -474,17 +686,17 @@
       if (!url) { banner.classList.remove('d-none'); return; }
       banner.classList.add('d-none');
       const btn = document.getElementById('btnRefresh');
-      if (!silent) { btn.textContent = 'Memuat...'; btn.disabled = true; }
+      if (!silent) { btn.textContent = 'Memuat...'; btn.disabled = true; document.body.classList.add('is-loading'); }
 
       if (IS_GAS) {
         google.script.run
           .withSuccessHandler((data) => {
             try { applyDashboardData(data, silent); } catch (e) { if (!silent) showToast(e.message); }
-            btn.textContent = 'Muat Ulang'; btn.disabled = false;
+            btn.textContent = 'Muat Ulang'; btn.disabled = false; document.body.classList.remove('is-loading');
           })
           .withFailureHandler((err) => {
             if (!silent) showToast('Gagal memuat data: ' + (err.message || err));
-            btn.textContent = 'Muat Ulang'; btn.disabled = false;
+            btn.textContent = 'Muat Ulang'; btn.disabled = false; document.body.classList.remove('is-loading');
           })
           .getDashboardData();
         return;
@@ -495,7 +707,7 @@
         const data = await res.json();
         applyDashboardData(data, silent);
       } catch (err) { if (!silent) showToast('Gagal memuat data: ' + err.message); }
-      finally { btn.textContent = 'Muat Ulang'; btn.disabled = false; }
+      finally { btn.textContent = 'Muat Ulang'; btn.disabled = false; document.body.classList.remove('is-loading'); }
     }
 
     function populateMonthFilter() {
@@ -669,6 +881,26 @@
           btn.classList.add('active'); selectedTypeTab = btn.getAttribute('data-type'); renderDashboard();
         });
       });
+      if (window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const glow = document.getElementById('cursorGlow');
+        let targetX = -999, targetY = -999, curX = -999, curY = -999, rafId = null;
+        function updateGlow() {
+          curX += (targetX - curX) * 0.14;
+          curY += (targetY - curY) * 0.14;
+          glow.style.transform = `translate3d(${curX - 170}px, ${curY - 170}px, 0)`;
+          if (Math.abs(targetX - curX) > 0.5 || Math.abs(targetY - curY) > 0.5) {
+            rafId = requestAnimationFrame(updateGlow);
+          } else {
+            rafId = null;
+          }
+        }
+        window.addEventListener('mousemove', (e) => {
+          targetX = e.clientX;
+          targetY = e.clientY;
+          if (curX < -500) { curX = targetX; curY = targetY; }
+          if (!rafId) rafId = requestAnimationFrame(updateGlow);
+        }, { passive: true });
+      }
       loadDashboard();
       setInterval(() => {
         if (autoRefreshEnabled && !document.hidden && getApiUrl()) {
