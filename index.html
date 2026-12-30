@@ -17,17 +17,11 @@
 
     body {
       min-height: 100vh;
-      color: #1e293b;
+      color: #0f172a;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background-color: #eef2f7;
-      background-image:
-        radial-gradient(at 10% 10%, rgba(244, 180, 212, 0.36) 0px, transparent 50%),
-        radial-gradient(at 90% 15%, rgba(165, 198, 255, 0.40) 0px, transparent 50%),
-        radial-gradient(at 80% 85%, rgba(167, 243, 208, 0.32) 0px, transparent 50%),
-        radial-gradient(at 15% 85%, rgba(253, 230, 138, 0.25) 0px, transparent 50%);
+      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 35%, #93c5fd 70%, #cffafe 100%);
       background-attachment: fixed;
     }
-
     .glass-nav {
       background: rgba(255, 255, 255, 0.72);
       -webkit-backdrop-filter: blur(18px) saturate(160%);
@@ -291,7 +285,7 @@
       animation: coinPop 0.75s ease-out forwards;
     }
 
-    /* Interactive Liquid Background (GPU-only translate3d, 0 lag) */
+    /* Interactive Blue Water Background (GPU-only translate3d, 60fps, 0 lag) */
     .bg-stage {
       position: fixed;
       inset: 0;
@@ -303,51 +297,84 @@
       position: absolute;
       border-radius: 50%;
       will-change: transform;
-      opacity: 0.55;
+      opacity: 0.65;
     }
     .bg-blob-1 {
-      width: 420px; height: 420px;
-      top: -90px; left: -80px;
-      background: radial-gradient(circle, rgba(244, 180, 212, 0.75) 0%, transparent 70%);
-      animation: floatBlob1 16s ease-in-out infinite alternate;
+      width: 480px; height: 480px;
+      top: -110px; left: -90px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.55) 0%, transparent 70%);
+      animation: floatBlob1 15s ease-in-out infinite alternate;
     }
     .bg-blob-2 {
-      width: 460px; height: 460px;
-      top: 10%; right: -100px;
-      background: radial-gradient(circle, rgba(165, 198, 255, 0.75) 0%, transparent 70%);
-      animation: floatBlob2 20s ease-in-out infinite alternate;
+      width: 520px; height: 520px;
+      top: 12%; right: -120px;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.45) 0%, transparent 70%);
+      animation: floatBlob2 19s ease-in-out infinite alternate;
     }
     .bg-blob-3 {
-      width: 380px; height: 380px;
-      bottom: -80px; left: 30%;
-      background: radial-gradient(circle, rgba(167, 243, 208, 0.68) 0%, transparent 70%);
-      animation: floatBlob3 18s ease-in-out infinite alternate;
+      width: 440px; height: 440px;
+      bottom: -80px; left: 28%;
+      background: radial-gradient(circle, rgba(45, 212, 191, 0.45) 0%, transparent 70%);
+      animation: floatBlob3 17s ease-in-out infinite alternate;
+    }
+    .water-waves {
+      position: absolute;
+      bottom: -10px;
+      left: 0;
+      width: 200%;
+      height: 180px;
+      opacity: 0.45;
+      will-change: transform;
+      animation: waveSlide 14s linear infinite;
+    }
+    .water-waves-back {
+      opacity: 0.28;
+      animation: waveSlide 22s linear infinite reverse;
+    }
+    @keyframes waveSlide {
+      from { transform: translate3d(0, 0, 0); }
+      to   { transform: translate3d(-50%, 0, 0); }
     }
     #cursorGlow {
       position: absolute;
       top: 0; left: 0;
       width: 340px; height: 340px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(157, 43, 107, 0.16) 0%, rgba(56, 189, 248, 0.10) 45%, transparent 72%);
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.28) 0%, rgba(56, 189, 248, 0.14) 45%, transparent 72%);
       transform: translate3d(-999px, -999px, 0);
       will-change: transform;
-      opacity: 0.9;
+    }
+    @keyframes waterRipple {
+      0%   { opacity: 0.75; transform: translate3d(-50%, -50%, 0) scale(0.15); }
+      100% { opacity: 0;    transform: translate3d(-50%, -50%, 0) scale(1); }
+    }
+    .water-ripple {
+      position: fixed;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 2px solid rgba(2, 132, 199, 0.55);
+      background: radial-gradient(circle, rgba(125, 211, 252, 0.22) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 1;
+      will-change: transform, opacity;
+      animation: waterRipple 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     @keyframes floatBlob1 {
       from { transform: translate3d(0, 0, 0) scale(1); }
-      to   { transform: translate3d(60px, 40px, 0) scale(1.08); }
+      to   { transform: translate3d(65px, 45px, 0) scale(1.08); }
     }
     @keyframes floatBlob2 {
       from { transform: translate3d(0, 0, 0) scale(1); }
-      to   { transform: translate3d(-70px, 50px, 0) scale(1.06); }
+      to   { transform: translate3d(-75px, 50px, 0) scale(1.06); }
     }
     @keyframes floatBlob3 {
       from { transform: translate3d(0, 0, 0) scale(1); }
-      to   { transform: translate3d(50px, -45px, 0) scale(1.07); }
+      to   { transform: translate3d(55px, -40px, 0) scale(1.07); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .bg-blob { animation: none !important; }
-      #cursorGlow { display: none; }
+      .bg-blob, .water-waves { animation: none !important; }
+      #cursorGlow, .water-ripple { display: none; }
     }
   </style>
 </head>
@@ -357,6 +384,12 @@
     <div class="bg-blob bg-blob-2"></div>
     <div class="bg-blob bg-blob-3"></div>
     <div id="cursorGlow"></div>
+    <svg class="water-waves water-waves-back" viewBox="0 0 1200 120" preserveAspectRatio="none">
+      <path d="M0,45 C150,95 350,0 600,45 C850,90 1050,0 1200,45 L1200,120 L0,120 Z" fill="#0284c7"/>
+    </svg>
+    <svg class="water-waves" viewBox="0 0 1200 120" preserveAspectRatio="none">
+      <path d="M0,60 C200,10 400,110 600,60 C800,10 1000,110 1200,60 L1200,120 L0,120 Z" fill="#0ea5e9"/>
+    </svg>
   </div>
   <nav class="navbar navbar-expand-lg glass-nav sticky-top">
     <div class="container-fluid px-3 px-lg-4 py-1">
@@ -901,6 +934,15 @@
           if (!rafId) rafId = requestAnimationFrame(updateGlow);
         }, { passive: true });
       }
+      window.addEventListener('pointerdown', (e) => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const r = document.createElement('span');
+        r.className = 'water-ripple';
+        r.style.left = e.clientX + 'px';
+        r.style.top = e.clientY + 'px';
+        document.body.appendChild(r);
+        setTimeout(() => r.remove(), 750);
+      }, { passive: true });
       loadDashboard();
       setInterval(() => {
         if (autoRefreshEnabled && !document.hidden && getApiUrl()) {
