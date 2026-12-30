@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
@@ -53,17 +53,22 @@
     .kpi-balance { border-top-color: var(--brand); }
 
     .brand-mark {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 11px;
-      background: linear-gradient(135deg, #6a1b4d, #9d2b6b);
-      color: #fff;
-      font-weight: 700;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.95rem;
-      box-shadow: 0 4px 12px rgba(106, 27, 77, 0.28);
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.32);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      flex-shrink: 0;
+    }
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .btn, .form-select, .form-control {
@@ -231,18 +236,41 @@
     }
     #moneyCatBubble {
       pointer-events: auto;
-      max-width: 240px;
-      background: rgba(255, 255, 255, 0.88);
-      -webkit-backdrop-filter: blur(14px);
-      backdrop-filter: blur(14px);
+      width: 270px;
+      max-width: calc(100vw - 36px);
+      background: rgba(255, 255, 255, 0.90);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      backdrop-filter: blur(16px) saturate(160%);
       border: 1px solid rgba(255, 255, 255, 0.95);
-      border-radius: 14px;
-      padding: 8px 12px;
-      font-size: 0.78rem;
+      border-radius: 16px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
       color: #1e293b;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+      transition: opacity 0.22s ease, transform 0.22s ease;
     }
+    .cat-chip-btn {
+      font-size: 0.71rem;
+      padding: 3px 8px;
+      border-radius: 99px;
+      border: 1px solid rgba(14, 165, 233, 0.35);
+      background: rgba(224, 242, 254, 0.75);
+      color: #0369a1;
+      font-weight: 600;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .cat-chip-btn:hover { background: rgba(186, 230, 253, 0.95); transform: translateY(-1px); }
+    .cat-chip-btn:active { transform: scale(0.96); }
+    .cat-swatch {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.2);
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .cat-swatch:hover { transform: scale(1.18); }
+    .cat-swatch.active { box-shadow: 0 0 0 2px #0284c7; }
     #moneyCatBtn {
       pointer-events: auto;
       position: relative;
@@ -376,9 +404,110 @@
       .bg-blob, .water-waves { animation: none !important; }
       #cursorGlow, .water-ripple { display: none; }
     }
+    /* Liquid Glass Login Gate */
+    #loginGate {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(224, 242, 254, 0.45);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      backdrop-filter: blur(22px) saturate(160%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16);
+      padding: 28px 26px;
+    }
+    body.locked nav.navbar,
+    body.locked main,
+    body.locked #moneyCatWidget {
+      display: none !important;
+    }
+    /* AI Financial Advisor Chat Styles */
+    #aiChatBody {
+      height: 330px;
+      overflow-y: auto;
+      padding: 12px;
+      background: rgba(241, 245, 249, 0.55);
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ai-msg {
+      max-width: 86%;
+      padding: 9px 13px;
+      border-radius: 14px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      word-wrap: break-word;
+    }
+    .ai-msg-user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+    }
+    .ai-msg-bot {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.92);
+      color: #1e293b;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    .ai-chip {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 99px;
+      border: 1px solid rgba(79, 70, 229, 0.28);
+      background: rgba(238, 242, 255, 0.85);
+      color: #3730a3;
+      font-weight: 600;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .ai-chip:hover { background: rgba(224, 231, 255, 1); transform: translateY(-1px);
+    }
   </style>
 </head>
-<body>
+<body class="locked">
+  <div id="loginGate">
+    <div class="login-card">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="brand-mark"><img src="data:image/jpeg;base64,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" alt="Logo Robot Keuangan" /></span>
+        <div>
+          <h5 class="fw-bold mb-0">Buku Keuangan</h5>
+          <small class="text-muted">Akses Terproteksi (SHA-256 Session)</small>
+        </div>
+      </div>
+      <div id="loginError" class="alert alert-danger py-2 px-3 small d-none" role="alert"></div>
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Username</label>
+        <input id="loginUser" type="text" class="form-control glass-input" placeholder="Masukkan username" autocomplete="username" onkeydown="if(event.key==='Enter'){submitLogin();}" />
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Password</label>
+        <div class="input-group">
+          <input id="loginPass" type="password" class="form-control glass-input" placeholder="Masukkan password" autocomplete="current-password" onkeydown="if(event.key==='Enter'){submitLogin();}" />
+          <button class="btn btn-outline-secondary glass-input" type="button" onclick="togglePassVisibility()" title="Lihat/Sembunyikan">👁️</button>
+        </div>
+      </div>
+      <button id="btnLogin" type="button" class="btn w-100 text-white fw-semibold py-2" style="background: linear-gradient(135deg, #6a1b4d, #4f46e5); border-radius: 12px;" onclick="submitLogin()">Masuk ke Dashboard</button>
+      <div class="text-center text-muted mt-3" style="font-size: 0.74rem;">
+        &copy; HAZELNASSS@2026 • Data tersimpan aman di Google Sheets Anda
+      </div>
+    </div>
+  </div>
   <div class="bg-stage" aria-hidden="true">
     <div class="bg-blob bg-blob-1"></div>
     <div class="bg-blob bg-blob-2"></div>
@@ -394,20 +523,29 @@
   <nav class="navbar navbar-expand-lg glass-nav sticky-top">
     <div class="container-fluid px-3 px-lg-4 py-1">
       <a class="navbar-brand d-flex align-items-center gap-2" href="#">
-        <span class="brand-mark">Rp</span>
+        <span class="brand-mark"><img src="data:image/jpeg;base64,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" alt="Logo Robot Keuangan" /></span>
         <div>
           <div class="fw-bold fs-6 lh-1">Buku Keuangan</div>
           <small id="lastUpdated" class="text-muted" style="font-size: 0.75rem;">Menunggu koneksi...</small>
         </div>
       </a>
       <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
+        <div class="d-inline-flex align-items-center gap-1">
+          <select id="cycleMode" class="form-select form-select-sm w-auto glass-input" title="Pilih mode siklus bulanan">
+            <option value="calendar">Siklus: Kalender (Tgl 1)</option>
+            <option value="custom">Siklus: Custom Tgl</option>
+          </select>
+          <input id="cycleCustomDay" type="number" min="1" max="31" value="28" class="form-control form-control-sm glass-input d-none" style="width: 64px;" title="Tanggal mulai siklus (1-31)" />
+        </div>
         <select id="monthFilter" class="form-select form-select-sm w-auto fw-semibold glass-input">
           <option value="SEMUA">Semua Bulan</option>
         </select>
         <button class="btn btn-sm text-white fw-semibold px-3" style="background-color:#6a1b4d" onclick="openAddModal()">+ Catat Transaksi</button>
+        <button class="btn btn-sm text-white fw-semibold px-3" style="background: linear-gradient(135deg, #0284c7, #4f46e5);" onclick="openAiModal()">✨ Asisten AI</button>
         <button id="btnAutoRefresh" class="btn btn-sm btn-outline-success" onclick="toggleAutoRefresh()" title="Sinkron otomatis setiap 15 detik">Auto: ON (15s)</button>
         <button id="btnRefresh" class="btn btn-sm btn-outline-secondary glass-input" onclick="loadDashboard()">Muat Ulang</button>
         <button id="btnConfig" class="btn btn-sm btn-outline-dark glass-input" onclick="openConfigModal()">Pengaturan</button>
+        <button id="btnLogout" class="btn btn-sm btn-outline-danger glass-input" onclick="logoutDashboard()" title="Kunci kembali dashboard">Keluar</button>
       </div>
     </div>
   </nav>
@@ -431,9 +569,12 @@
       </div>
       <div class="col-12 col-sm-6 col-xl-3 anim-in anim-d2">
         <div class="card glass-card kpi-card kpi-saving h-100"><div class="card-body">
-          <span class="text-uppercase text-primary fw-bold" style="font-size:0.75rem;">Tabungan / Investasi</span>
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="text-uppercase text-primary fw-bold" style="font-size:0.75rem;">Tabungan / Investasi</span>
+            <span id="badgeSavingRate" class="badge bg-primary-subtle text-primary border border-primary-subtle">0%</span>
+          </div>
           <h3 id="kpiSaving" class="fw-bold mt-2 mb-1">Rp 0</h3>
-          <small class="text-muted">Alokasi aset periode ini</small>
+          <small id="subSaving" class="text-muted">0% dari pemasukan (Target ≥ 20%)</small>
         </div></div>
       </div>
       <div class="col-12 col-sm-6 col-xl-3 anim-in anim-d3">
@@ -445,9 +586,12 @@
       </div>
       <div class="col-12 col-sm-6 col-xl-3 anim-in anim-d4">
         <div class="card glass-card kpi-card kpi-balance h-100"><div class="card-body">
-          <span class="text-uppercase fw-bold" style="font-size:0.75rem; color:#6a1b4d;">Sisa Bulan Ini</span>
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="text-uppercase fw-bold" style="font-size:0.75rem; color:#6a1b4d;">Sisa Bulan Ini</span>
+            <span id="badgeTotalSaveRate" class="badge bg-light text-secondary border">Save Rate: 0%</span>
+          </div>
           <h3 id="kpiBalance" class="fw-bold mt-2 mb-1">Rp 0</h3>
-          <small class="text-muted">Pemasukan - Invest - Keluar</small>
+          <small id="subBalance" class="text-muted">Pemasukan - Invest - Keluar</small>
         </div></div>
       </div>
     </div>
@@ -587,37 +731,80 @@
     </div></div>
   </div>
 
+  <div class="modal fade" id="aiModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content">
+      <div class="modal-header border-0 pb-2">
+        <div>
+          <h5 class="modal-title fw-bold mb-0">✨ Asisten Keuangan AI</h5>
+          <small class="text-muted">Teman diskusi budget, saving rate %, dan perencanaan keuangan berbasis data Anda</small>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body pt-1">
+        <div id="aiContextStrip" class="p-2 px-3 mb-2 rounded-3 small d-flex flex-wrap justify-content-between gap-2" style="background: rgba(224, 242, 254, 0.7); border: 1px solid rgba(14, 165, 233, 0.25);">
+          <span>Memuat ringkasan...</span>
+        </div>
+        <div class="d-flex flex-wrap gap-1 mb-2">
+          <button type="button" class="ai-chip" onclick="sendQuickAi('Analisis saving rate dan kondisi keuangan saya bulan ini')">📊 Analisis saving rate</button>
+          <button type="button" class="ai-chip" onclick="sendQuickAi('Bantu rancang pembagian budget 50/30/20 dari pemasukan saya')">📐 Budget 50/30/20</button>
+          <button type="button" class="ai-chip" onclick="sendQuickAi('Pengeluaran terbesar saya di mana dan bagaimana cara menekannya?')">✂️ Tekan pengeluaran</button>
+          <button type="button" class="ai-chip" onclick="sendQuickAi('Berapa target dana darurat ideal saya dan berapa per bulan yang harus disisihkan?')">🛡️ Target dana darurat</button>
+        </div>
+        <div id="aiChatBody" class="mb-2">
+          <div class="ai-msg ai-msg-bot">Halo! Saya Asisten Keuangan AI Anda. Saya sudah membaca ringkasan pemasukan, pengeluaran, tabungan/investasi, dan posisi saldo Anda. Mau diskusi rencana keuangan apa hari ini?</div>
+        </div>
+        <div class="input-group">
+          <input id="aiInput" type="text" class="form-control glass-input" placeholder="Tanya apa saja, misal: Gimana cara nabung 30% bulan ini?" onkeydown="if(event.key==='Enter'){sendAiMessage();}" />
+          <button id="btnSendAi" class="btn text-white fw-semibold px-3" style="background: linear-gradient(135deg, #0284c7, #4f46e5);" onclick="sendAiMessage()">Kirim</button>
+        </div>
+      </div>
+    </div></div>
+  </div>
   <div class="toast-container position-fixed bottom-0 end-0 p-3">
     <div id="liveToast" class="toast align-items-center text-bg-dark border-0" role="alert">
       <div class="d-flex"><div id="toastMsg" class="toast-body">Berhasil!</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>
     </div>
   </div>
 
-  <!-- Maskot Kucing Penghitung Uang -->
+  <!-- Maskot Kucing Penghitung Uang (Klik untuk Kalimat Lucu + Pilih Tipe Kucing) -->
   <div id="moneyCatWidget">
     <div id="moneyCatBubble" class="d-none">
-      <div class="d-flex justify-content-between align-items-start gap-2">
-        <span id="moneyCatText">Meow! Klik aku untuk hitung cepat!</span>
-        <button type="button" class="btn-close" style="font-size:0.6rem;" onclick="document.getElementById('moneyCatBubble').classList.add('d-none')"></button>
+      <div class="d-flex justify-content-between align-items-center mb-1 pb-1 border-bottom border-light">
+        <span id="catTypeName" class="fw-bold text-primary" style="font-size:0.74rem;">Maine Coon Putih</span>
+        <div class="d-flex align-items-center gap-1">
+          <span class="cat-swatch" data-cat="mainecoon" style="background:linear-gradient(135deg,#ffffff 60%,#bae6fd 60%)" onclick="setCatStyle('mainecoon')" title="Maine Coon Putih"></span>
+          <span class="cat-swatch" data-cat="oyen" style="background:#fbbf24" onclick="setCatStyle('oyen')" title="Kucing Oyen"></span>
+          <span class="cat-swatch" data-cat="calico" style="background:linear-gradient(135deg,#fff 45%,#ea580c 45%)" onclick="setCatStyle('calico')" title="Calico"></span>
+          <span class="cat-swatch" data-cat="tuxedo" style="background:linear-gradient(135deg,#1e293b 55%,#f8fafc 55%)" onclick="setCatStyle('tuxedo')" title="Tuxedo"></span>
+          <span class="cat-swatch" data-cat="abu" style="background:#94a3b8" onclick="setCatStyle('abu')" title="British Abu-abu"></span>
+          <button type="button" class="btn-close ms-1" style="font-size:0.55rem;" onclick="document.getElementById('moneyCatBubble').classList.add('d-none')"></button>
+        </div>
       </div>
+      <div id="moneyCatText" class="lh-sm">Meow! Pencet aku terus buat dengerin laporan lucu~</div>
     </div>
-    <div id="moneyCatBtn" onclick="petMoneyCat()" title="Klik Kucing Kasir!">
-      <svg width="52" height="52" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+    <div id="moneyCatBtn" onclick="petMoneyCat()" title="Pencet Kucing Kasir!">
+      <svg width="56" height="56" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g class="cat-body-anim">
-          <!-- Telinga & Kepala Kucing -->
-          <polygon points="16,24 20,10 29,18" fill="#f59e0b" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
-          <polygon points="48,24 44,10 35,18" fill="#f59e0b" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
-          <ellipse cx="32" cy="30" rx="17" ry="14" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
-          <!-- Mata & Hidung -->
-          <circle cx="25" cy="28" r="2.3" fill="#1e293b"/>
-          <circle cx="39" cy="28" r="2.3" fill="#1e293b"/>
-          <polygon points="30,32 34,32 32,35" fill="#ec4899"/>
-          <!-- Uang Kertas Hijau di Tangan -->
+          <!-- Surai leher tebal khas Maine Coon (hidden untuk kucing pendek) -->
+          <path id="catRuff" d="M16,37 Q22,45 32,45 Q42,45 48,37 Q44,33 32,34 Q20,33 16,37 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+          <!-- Jumbai telinga khas Maine Coon -->
+          <polygon id="catTuftL" points="18,12 15,5 22,10" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+          <polygon id="catTuftR" points="46,12 49,5 42,10" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+          <!-- Telinga & Kepala -->
+          <polygon id="catEarL" points="16,24 20,10 29,18" fill="#ffffff" stroke="#64748b" stroke-width="2" stroke-linejoin="round"/>
+          <polygon id="catEarR" points="48,24 44,10 35,18" fill="#ffffff" stroke="#64748b" stroke-width="2" stroke-linejoin="round"/>
+          <ellipse id="catHead" cx="32" cy="30" rx="17" ry="14" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+          <path id="catPatch1" d="M18,22 Q24,18 26,25 Q21,28 17,25 Z" fill="transparent"/>
+          <path id="catPatch2" d="M38,20 Q46,21 47,29 Q40,29 38,23 Z" fill="transparent"/>
+          <ellipse id="catMuzzle" cx="32" cy="34" rx="8" ry="5.5" fill="transparent"/>
+          <circle id="catEyeL" cx="25" cy="28" r="2.3" fill="#0284c7"/>
+          <circle id="catEyeR" cx="39" cy="28" r="2.3" fill="#0284c7"/>
+          <polygon points="30,32 34,32 32,35" fill="#f472b6"/>
           <rect x="14" y="42" width="24" height="12" rx="2" fill="#22c55e" stroke="#14532d" stroke-width="1.8"/>
           <text x="22" y="51" font-family="Arial,sans-serif" font-size="9" font-weight="bold" fill="#ffffff">Rp</text>
-          <!-- Tangan Kucing Menghitung -->
           <g class="cat-paw-anim">
-            <ellipse cx="42" cy="46" rx="6" ry="4.5" fill="#fde68a" stroke="#92400e" stroke-width="1.8"/>
+            <ellipse id="catPaw" cx="42" cy="46" rx="6" ry="4.5" fill="#f8fafc" stroke="#64748b" stroke-width="1.8"/>
           </g>
         </g>
       </svg>
@@ -626,10 +813,69 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const STORAGE_KEY = 'keuangan_webapp_url';
+    const SESSION_KEY = 'keuangan_session_token';
+    function getSessionToken() { return sessionStorage.getItem(SESSION_KEY) || ''; }
+    function setSessionToken(t) {
+      if (t) sessionStorage.setItem(SESSION_KEY, t);
+      else sessionStorage.removeItem(SESSION_KEY);
+    }
+    function showLoginGate(errMsg) {
+      document.body.classList.add('locked');
+      document.getElementById('loginGate').classList.remove('d-none');
+      const errEl = document.getElementById('loginError');
+      if (errMsg) { errEl.textContent = errMsg; errEl.classList.remove('d-none'); }
+      else { errEl.classList.add('d-none'); }
+    }
+    function hideLoginGate() {
+      document.body.classList.remove('locked');
+      document.getElementById('loginGate').classList.add('d-none');
+    }
+    function togglePassVisibility() {
+      const p = document.getElementById('loginPass');
+      p.type = p.type === 'password' ? 'text' : 'password';
+    }
+    async function submitLogin() {
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value;
+      const btn = document.getElementById('btnLogin');
+      const errEl = document.getElementById('loginError');
+      if (!u || !p) { errEl.textContent = 'Username dan password wajib diisi.'; errEl.classList.remove('d-none'); return; }
+      errEl.classList.add('d-none');
+      btn.disabled = true; btn.textContent = 'Memverifikasi...';
+      try {
+        if (!IS_GAS) throw new Error('Buka dashboard melalui URL Web App Apps Script (/exec).');
+        const res = await new Promise((resolve, reject) => {
+          google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).loginWeb(u, p);
+        });
+        if (!res || res.status !== 'ok' || !res.token) {
+          throw new Error((res && res.message) || 'Username atau password salah.');
+        }
+        setSessionToken(res.token);
+        document.getElementById('loginPass').value = '';
+        hideLoginGate();
+        await loadDashboard();
+      } catch (err) {
+        errEl.textContent = err.message || err;
+        errEl.classList.remove('d-none');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Masuk ke Dashboard';
+      }
+    }
+    function logoutDashboard() {
+      const t = getSessionToken();
+      setSessionToken('');
+      allTransactions = [];
+      aiHistory = [];
+      showLoginGate('');
+      if (IS_GAS && t) {
+        google.script.run.logoutWeb(t);
+      }
+    }
     const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
     let allTransactions = [], selectedTypeTab = 'ALL', selectedCategory = '';
     let autoRefreshEnabled = true, lastDataSig = '';
-    let barChartInst = null, pieChartInst = null, configModalObj = null, addModalObj = null, toastObj = null;
+    let barChartInst = null, pieChartInst = null, configModalObj = null, addModalObj = null, aiModalObj = null, toastObj = null;
+    let aiHistory = [];
     const prevNumbers = {};
 
     function showToast(msg) { document.getElementById('toastMsg').textContent = msg; toastObj.show(); }
@@ -656,24 +902,45 @@
       requestAnimationFrame(step);
     }
 
-    function petMoneyCat() {
-      const btn = document.getElementById('moneyCatBtn');
-      const bubble = document.getElementById('moneyCatBubble');
-      const txt = document.getElementById('moneyCatText');
-      const allStats = computeStats(allTransactions);
-      const msgs = [
-        `Meow! Total kas kamu saat ini ${formatRupiah(allStats.totalKas)}.`,
-        `Portofolio investasimu: ${formatRupiah(allStats.totalInvest)}. Tetap konsisten!`,
-        `Total kekayaan tercatat: ${formatRupiah(allStats.totalKekayaan)}.`,
-      ];
-      const topCat = Object.entries(computeStats(allTransactions).catOut).sort((a, b) => b[1] - a[1])[0];
-      if (topCat) {
-        msgs.push(`Pengeluaran terbesarmu di ${topCat[0]} (${formatRupiah(topCat[1])}).`);
-      }
-      txt.textContent = msgs[Math.floor(Math.random() * msgs.length)];
-      bubble.classList.remove('d-none');
+    const CAT_STYLES = {
+      mainecoon: { name: 'Maine Coon Putih', ear: '#ffffff', head: '#ffffff', stroke: '#64748b', paw: '#f8fafc', eye: '#0284c7', p1: 'transparent', p2: 'transparent', muzzle: 'transparent', fluffy: true },
+      oyen:      { name: 'Kucing Oyen',      ear: '#f59e0b', head: '#fbbf24', stroke: '#92400e', paw: '#fde68a', eye: '#1e293b', p1: 'transparent', p2: 'transparent', muzzle: 'transparent', fluffy: false },
+      calico:    { name: 'Kucing Calico',    ear: '#ea580c', head: '#fffbeb', stroke: '#78350f', paw: '#fef3c7', eye: '#1e293b', p1: '#ea580c',     p2: '#451a03',     muzzle: 'transparent', fluffy: false },
+      tuxedo:    { name: 'Kucing Tuxedo',    ear: '#1e293b', head: '#334155', stroke: '#0f172a', paw: '#f8fafc', eye: '#facc15', p1: 'transparent', p2: 'transparent', muzzle: '#f8fafc',     fluffy: false },
+      abu:       { name: 'British Abu-abu',  ear: '#94a3b8', head: '#cbd5e1', stroke: '#475569', paw: '#e2e8f0', eye: '#b45309', p1: 'transparent', p2: 'transparent', muzzle: 'transparent', fluffy: false },
+    };
+    let catMsgIndex = 0;
 
-      // Pop 2 koin ringan
+    function setCatStyle(styleKey) {
+      const s = CAT_STYLES[styleKey] || CAT_STYLES.mainecoon;
+      localStorage.setItem('keuangan_cat_style', styleKey);
+      document.getElementById('catTypeName').textContent = s.name;
+      document.getElementById('catEarL').setAttribute('fill', s.ear);
+      document.getElementById('catEarR').setAttribute('fill', s.ear);
+      document.getElementById('catEarL').setAttribute('stroke', s.stroke);
+      document.getElementById('catEarR').setAttribute('stroke', s.stroke);
+      document.getElementById('catHead').setAttribute('fill', s.head);
+      document.getElementById('catHead').setAttribute('stroke', s.stroke);
+      document.getElementById('catPaw').setAttribute('fill', s.paw);
+      document.getElementById('catPaw').setAttribute('stroke', s.stroke);
+      document.getElementById('catEyeL').setAttribute('fill', s.eye);
+      document.getElementById('catEyeR').setAttribute('fill', s.eye);
+      document.getElementById('catPatch1').setAttribute('fill', s.p1);
+      document.getElementById('catPatch2').setAttribute('fill', s.p2);
+      document.getElementById('catMuzzle').setAttribute('fill', s.muzzle);
+
+      const disp = s.fluffy ? 'inline' : 'none';
+      document.getElementById('catRuff').style.display = disp;
+      document.getElementById('catTuftL').style.display = disp;
+      document.getElementById('catTuftR').style.display = disp;
+
+      document.querySelectorAll('.cat-swatch').forEach((el) => {
+        el.classList.toggle('active', el.getAttribute('data-cat') === styleKey);
+      });
+    }
+
+    function popCatCoins() {
+      const btn = document.getElementById('moneyCatBtn');
       for (let i = 0; i < 2; i++) {
         const c = document.createElement('span');
         c.className = 'coin-pop';
@@ -682,6 +949,51 @@
         btn.appendChild(c);
         setTimeout(() => c.remove(), 750);
       }
+    }
+
+    function petMoneyCat() {
+      const bubble = document.getElementById('moneyCatBubble');
+      const txt = document.getElementById('moneyCatText');
+      const allStats = computeStats(allTransactions);
+      const monthVal = document.getElementById('monthFilter').value;
+      const monthList = filterByPeriod(allTransactions, monthVal);
+      const mStats = computeStats(monthList);
+      const topCats = Object.entries(mStats.catOut).sort((a, b) => b[1] - a[1]);
+
+      const msgs = [];
+
+      // 1. Cek Saldo (Tunai + Bank + Total Kas)
+      msgs.push(`Meow~ Kas kamu sekarang ada <b>${formatRupiah(allStats.totalKas)}</b>! (Tunai di dompet: ${formatRupiah(allStats.saldoTunai)}, di Bank: ${formatRupiah(allStats.saldoBank)}). Aman buat beli cemilan~`);
+
+      // 2. Top Boros (#1 & #2)
+      if (topCats.length > 0) {
+        const totalOut = mStats.keluar || 1;
+        const t1 = topCats[0], t2 = topCats[1];
+        let borosMsg = `Waduh bos! Juara #1 bikin dompet nangis bulan ini ada di <b>${t1[0]}</b> (<b>${formatRupiah(t1[1])}</b> · ${((t1[1]/totalOut)*100).toFixed(1)}%)!`;
+        if (t2) borosMsg += ` Disusul #2 <b>${t2[0]}</b> (${formatRupiah(t2[1])}).`;
+        msgs.push(borosMsg);
+      } else {
+        msgs.push(`Asikk~ Belum ada pengeluaran di periode ${monthVal}. Dompet masih perawan nih!`);
+      }
+
+      // 3. Bulan Ini (Masuk, Keluar, Sisa)
+      msgs.push(`Laporan meong bulan <b>${monthVal}</b>: Masuk ${formatRupiah(mStats.masuk)}, keluar ${formatRupiah(mStats.keluar)}, sisanya masih <b>${formatRupiah(mStats.balanceMonth)}</b>! Lumayan lah gak boncos~`);
+
+      // 4. Investasi & Kekayaan
+      msgs.push(`Cie yang rajin nabung! Portofolio investasimu udah <b>${formatRupiah(allStats.totalInvest)}</b>. Total kekayaan (Kas + Invest) tembus <b>${formatRupiah(allStats.totalKekayaan)}</b>!`);
+
+      // 5. Tips Hemat (Rasio pengeluaran vs pemasukan)
+      if (mStats.masuk > 0) {
+        const ratio = ((mStats.keluar / mStats.masuk) * 100).toFixed(1);
+        if (ratio > 70) msgs.push(`Alarm meong! Udah <b>${ratio}%</b> pemasukan kepakai keluar bulan ini. Rem dulu jajanannya ya bos!`);
+        else if (ratio > 40) msgs.push(`Rasio jajanmu <b>${ratio}%</b> dari pemasukan. Masih aman terkendali, jangan kalap pas promo ya~`);
+        else msgs.push(`Mantap jiwa! Baru <b>${ratio}%</b> pemasukan yang kepakai keluar. Boleh lah sisihin lagi ke tabungan/invest!`);
+      }
+
+      txt.innerHTML = msgs[catMsgIndex % msgs.length];
+      catMsgIndex++;
+      bubble.classList.remove('d-none');
+      popCatCoins();
     }
     function toggleAutoRefresh() {
       autoRefreshEnabled = !autoRefreshEnabled;
@@ -722,16 +1034,24 @@
       if (!silent) { btn.textContent = 'Memuat...'; btn.disabled = true; document.body.classList.add('is-loading'); }
 
       if (IS_GAS) {
+        const token = getSessionToken();
+        if (!token) { btn.textContent = 'Muat Ulang'; btn.disabled = false; document.body.classList.remove('is-loading'); showLoginGate(''); return; }
         google.script.run
           .withSuccessHandler((data) => {
             try { applyDashboardData(data, silent); } catch (e) { if (!silent) showToast(e.message); }
             btn.textContent = 'Muat Ulang'; btn.disabled = false; document.body.classList.remove('is-loading');
           })
           .withFailureHandler((err) => {
-            if (!silent) showToast('Gagal memuat data: ' + (err.message || err));
+            const msg = String((err && err.message) || err || '');
+            if (msg.includes('UNAUTHORIZED')) {
+              setSessionToken('');
+              showLoginGate('Sesi login berakhir. Silakan masuk kembali.');
+            } else if (!silent) {
+              showToast('Gagal memuat data: ' + msg);
+            }
             btn.textContent = 'Muat Ulang'; btn.disabled = false; document.body.classList.remove('is-loading');
           })
-          .getDashboardData();
+          .getDashboardData(token);
         return;
       }
 
@@ -743,13 +1063,63 @@
       finally { btn.textContent = 'Muat Ulang'; btn.disabled = false; document.body.classList.remove('is-loading'); }
     }
 
+    function getCycleDay() {
+      const modeEl = document.getElementById('cycleMode');
+      const mode = modeEl ? modeEl.value : (localStorage.getItem('keuangan_cycle_mode') || 'calendar');
+      if (mode !== 'custom') return 1;
+      const dayEl = document.getElementById('cycleCustomDay');
+      const raw = Number((dayEl && dayEl.value) || localStorage.getItem('keuangan_cycle_custom_day') || 28);
+      return Math.min(31, Math.max(1, isNaN(raw) ? 1 : Math.floor(raw)));
+    }
+    function formatYmdLocal(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+    function clampedDate(year, month1Based, targetDay) {
+      const lastDay = new Date(year, month1Based, 0).getDate();
+      return new Date(year, month1Based - 1, Math.min(targetDay, lastDay));
+    }
+    function getActivePeriodYm(dateStr, cycleDay) {
+      if (!dateStr || dateStr.length < 10) return '';
+      const y = Number(dateStr.slice(0, 4)), m = Number(dateStr.slice(5, 7)), d = Number(dateStr.slice(8, 10));
+      const lastDay = new Date(y, m, 0).getDate();
+      const effectiveDay = Math.min(cycleDay, lastDay);
+      if (cycleDay <= 1 || d < effectiveDay) return `${y}-${String(m).padStart(2, '0')}`;
+      const next = new Date(y, m, 1);
+      return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`;
+    }
+    function getPeriodBounds(ym, cycleDay) {
+      if (ym === 'SEMUA') return null;
+      const y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7));
+      if (cycleDay <= 1) {
+        return { start: formatYmdLocal(new Date(y, m - 1, 1)), end: formatYmdLocal(new Date(y, m, 0)) };
+      }
+      const prevMonthDate = new Date(y, m - 2, 1);
+      const start = clampedDate(prevMonthDate.getFullYear(), prevMonthDate.getMonth() + 1, cycleDay);
+      const nextStart = clampedDate(y, m, cycleDay);
+      const end = new Date(nextStart.getFullYear(), nextStart.getMonth(), nextStart.getDate() - 1);
+      return { start: formatYmdLocal(start), end: formatYmdLocal(end) };
+    }
+    function filterByPeriod(list, monthVal) {
+      if (monthVal === 'SEMUA') return list;
+      const bounds = getPeriodBounds(monthVal, getCycleDay());
+      return list.filter((t) => t.tanggal >= bounds.start && t.tanggal <= bounds.end);
+    }
     function populateMonthFilter() {
       const sel = document.getElementById('monthFilter'), prev = sel.value;
-      const months = new Set(), nowYm = new Date().toISOString().slice(0, 7); months.add(nowYm);
-      allTransactions.forEach((t) => { if (t.tanggal && t.tanggal.length >= 7) months.add(t.tanggal.slice(0, 7)); });
+      const cycleDay = getCycleDay();
+      const todayStr = formatYmdLocal(new Date());
+      const nowPeriod = getActivePeriodYm(todayStr, cycleDay);
+      const months = new Set([nowPeriod]);
+      allTransactions.forEach((t) => {
+        const p = getActivePeriodYm(t.tanggal, cycleDay);
+        if (p) months.add(p);
+      });
       const sorted = Array.from(months).sort().reverse();
       sel.innerHTML = '<option value="SEMUA">Semua Bulan</option>' + sorted.map((m) => `<option value="${m}">${m}</option>`).join('');
-      sel.value = (prev && (prev === 'SEMUA' || sorted.includes(prev))) ? prev : nowYm;
+      sel.value = (prev && (prev === 'SEMUA' || sorted.includes(prev))) ? prev : nowPeriod;
     }
 
     function computeStats(list) {
@@ -774,16 +1144,35 @@
 
     function renderDashboard() {
       const monthVal = document.getElementById('monthFilter').value;
-      const monthList = monthVal === 'SEMUA' ? allTransactions : allTransactions.filter((t) => (t.tanggal || '').startsWith(monthVal));
+      const monthList = filterByPeriod(allTransactions, monthVal);
       const mStats = computeStats(monthList), allStats = computeStats(allTransactions);
 
-      document.getElementById('badgePeriod').textContent = monthVal === 'SEMUA' ? 'Semua' : monthVal;
+      const bounds = getPeriodBounds(monthVal, getCycleDay());
+      document.getElementById('badgePeriod').textContent = monthVal === 'SEMUA' ? 'Semua' : (getCycleDay() > 1 ? `${monthVal} (${bounds.start.slice(5)}..${bounds.end.slice(5)})` : monthVal);
       animateValue('kpiIncome', mStats.masuk);
       document.getElementById('subIncome').textContent = `${mStats.countMasuk} transaksi masuk`;
       animateValue('kpiSaving', mStats.totalInvest);
+      const investRatePct = mStats.masuk > 0 ? (mStats.totalInvest / mStats.masuk) * 100 : 0;
+      const totalSaved = mStats.masuk > 0 ? Math.max(0, mStats.masuk - mStats.keluar) : 0;
+      const totalSavePct = mStats.masuk > 0 ? (totalSaved / mStats.masuk) * 100 : 0;
+      const badgeSr = document.getElementById('badgeSavingRate');
+      badgeSr.textContent = `${investRatePct.toFixed(1)}%`;
+      badgeSr.className = 'badge border ' + (investRatePct >= 20 ? 'bg-success-subtle text-success border-success-subtle' : investRatePct >= 10 ? 'bg-warning-subtle text-warning-emphasis border-warning-subtle' : 'bg-primary-subtle text-primary border-primary-subtle');
+      document.getElementById('subSaving').textContent = mStats.masuk > 0
+        ? `${investRatePct.toFixed(1)}% diinvestasikan • Target ≥ 20%`
+        : 'Alokasi aset periode ini';
+
       animateValue('kpiExpenses', mStats.keluar);
-      document.getElementById('subExpenses').textContent = `${mStats.countKeluar} transaksi keluar`;
+      const expPct = mStats.masuk > 0 ? ((mStats.keluar / mStats.masuk) * 100).toFixed(1) : '0.0';
+      document.getElementById('subExpenses').textContent = `${mStats.countKeluar} transaksi (${expPct}% dari masuk)`;
+
       animateValue('kpiBalance', mStats.balanceMonth);
+      const badgeTotalSr = document.getElementById('badgeTotalSaveRate');
+      badgeTotalSr.textContent = `Save Rate: ${totalSavePct.toFixed(1)}%`;
+      badgeTotalSr.className = 'badge border ' + (totalSavePct >= 20 ? 'bg-success-subtle text-success border-success-subtle' : totalSavePct >= 10 ? 'bg-warning-subtle text-warning-emphasis border-warning-subtle' : 'bg-danger-subtle text-danger border-danger-subtle');
+      document.getElementById('subBalance').textContent = mStats.masuk > 0
+        ? `Total tersimpan (Invest + Sisa): ${totalSavePct.toFixed(1)}%`
+        : 'Pemasukan - Invest - Keluar';
 
       document.getElementById('walletTunai').textContent = formatRupiah(allStats.saldoTunai);
       document.getElementById('walletBank').textContent = formatRupiah(allStats.saldoBank);
@@ -872,7 +1261,7 @@
     function sendWebCommand(cmd) {
       if (IS_GAS) {
         return new Promise((resolve, reject) => {
-          google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).runWebCommand(cmd);
+          google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).runWebCommand(cmd, getSessionToken());
         });
       }
       const url = getApiUrl();
@@ -900,11 +1289,100 @@
       catch (err) { showToast('Gagal menghapus: ' + err.message); }
     }
 
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function formatAiHtml(str) {
+      return escapeHtml(str)
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br>');
+    }
+    function appendAiBubble(role, text, isTemp) {
+      const box = document.getElementById('aiChatBody');
+      const div = document.createElement('div');
+      div.className = 'ai-msg ' + (role === 'user' ? 'ai-msg-user' : 'ai-msg-bot');
+      if (isTemp) div.id = 'aiTypingBubble';
+      div.innerHTML = role === 'user' ? escapeHtml(text) : formatAiHtml(text);
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+    function openAiModal() {
+      const monthVal = document.getElementById('monthFilter').value;
+      const monthList = filterByPeriod(allTransactions, monthVal);
+      const mStats = computeStats(monthList);
+      const totalSaved = mStats.masuk > 0 ? Math.max(0, mStats.masuk - mStats.keluar) : 0;
+      const sr = mStats.masuk > 0 ? ((totalSaved / mStats.masuk) * 100).toFixed(1) : '0.0';
+      const invPct = mStats.masuk > 0 ? ((mStats.totalInvest / mStats.masuk) * 100).toFixed(1) : '0.0';
+      document.getElementById('aiContextStrip').innerHTML =
+        `<span><strong>Periode:</strong> ${escapeHtml(monthVal)}</span>` +
+        `<span><strong>Saving Rate:</strong> <span class="text-primary fw-bold">${sr}%</span> (Invest ${invPct}%)</span>` +
+        `<span><strong>Masuk:</strong> ${formatRupiah(mStats.masuk)}</span>` +
+        `<span><strong>Keluar:</strong> ${formatRupiah(mStats.keluar)}</span>`;
+      aiModalObj.show();
+    }
+    function sendQuickAi(promptText) {
+      document.getElementById('aiInput').value = promptText;
+      sendAiMessage();
+    }
+    async function sendAiMessage() {
+      const input = document.getElementById('aiInput');
+      const btn = document.getElementById('btnSendAi');
+      const msg = input.value.trim();
+      if (!msg || btn.disabled) return;
+      input.value = '';
+      appendAiBubble('user', msg, false);
+      appendAiBubble('bot', 'Sedang menganalisis data keuangan Anda...', true);
+      btn.disabled = true; btn.textContent = '...';
+      const monthVal = document.getElementById('monthFilter').value;
+      try {
+        let res;
+        if (IS_GAS) {
+          res = await new Promise((resolve, reject) => {
+            google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).askFinancialAdvisor(msg, monthVal, aiHistory, getSessionToken());
+          });
+        } else {
+          throw new Error('Asisten AI berjalan langsung saat dashboard dibuka melalui URL Web App Apps Script.');
+        }
+        const typing = document.getElementById('aiTypingBubble');
+        if (typing) typing.remove();
+        const reply = (res && res.reply) ? res.reply : 'Maaf, AI tidak memberikan jawaban.';
+        appendAiBubble('bot', reply, false);
+        aiHistory.push({ role: 'user', text: msg }, { role: 'bot', text: reply });
+        if (aiHistory.length > 8) aiHistory = aiHistory.slice(-8);
+      } catch (err) {
+        const typing = document.getElementById('aiTypingBubble');
+        if (typing) typing.remove();
+        appendAiBubble('bot', 'Gagal menghubungi Asisten AI: ' + (err.message || err), false);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Kirim';
+      }
+    }
     document.addEventListener('DOMContentLoaded', () => {
       if (IS_GAS) { const bc = document.getElementById('btnConfig'); if (bc) bc.classList.add('d-none'); }
       configModalObj = new bootstrap.Modal(document.getElementById('configModal'));
       addModalObj = new bootstrap.Modal(document.getElementById('addModal'));
+      aiModalObj = new bootstrap.Modal(document.getElementById('aiModal'));
       toastObj = new bootstrap.Toast(document.getElementById('liveToast'));
+      const cycMode = document.getElementById('cycleMode');
+      const cycDayInput = document.getElementById('cycleCustomDay');
+      cycMode.value = localStorage.getItem('keuangan_cycle_mode') || 'calendar';
+      cycDayInput.value = localStorage.getItem('keuangan_cycle_custom_day') || '28';
+      function syncCycleUi(resetMonth) {
+        const isCustom = cycMode.value === 'custom';
+        cycDayInput.classList.toggle('d-none', !isCustom);
+        localStorage.setItem('keuangan_cycle_mode', cycMode.value);
+        let dVal = Math.min(31, Math.max(1, Math.floor(Number(cycDayInput.value) || 28)));
+        cycDayInput.value = dVal;
+        localStorage.setItem('keuangan_cycle_custom_day', String(dVal));
+        if (resetMonth) {
+          document.getElementById('monthFilter').value = '';
+          populateMonthFilter();
+          clearCategoryFilter();
+        }
+      }
+      syncCycleUi(false);
+      cycMode.addEventListener('change', () => syncCycleUi(true));
+      cycDayInput.addEventListener('change', () => syncCycleUi(true));
       document.getElementById('monthFilter').addEventListener('change', () => clearCategoryFilter());
       document.getElementById('searchInput').addEventListener('input', renderDashboard);
       document.getElementById('akunFilter').addEventListener('change', renderDashboard);
@@ -943,9 +1421,10 @@
         document.body.appendChild(r);
         setTimeout(() => r.remove(), 750);
       }, { passive: true });
-      loadDashboard();
+      setCatStyle(localStorage.getItem('keuangan_cat_style') || 'mainecoon');
+      if (getSessionToken()) { hideLoginGate(); loadDashboard(); } else { showLoginGate(''); }
       setInterval(() => {
-        if (autoRefreshEnabled && !document.hidden && getApiUrl()) {
+        if (autoRefreshEnabled && !document.hidden && getApiUrl() && getSessionToken()) {
           loadDashboard(true);
         }
       }, 15000);

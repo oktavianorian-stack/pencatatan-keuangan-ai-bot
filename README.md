@@ -1,47 +1,76 @@
-﻿# Sistem Pencatatan Keuangan Otomatis: Telegram & WhatsApp + Gemini AI -> Google Sheets (100% Gratis)
+# Sistem Pencatatan Keuangan Otomatis: Telegram & WhatsApp + Gemini AI -> Google Sheets + Web Dashboard (100% Gratis)
 
-Sistem pencatatan keuangan pribadi/usaha berbasis **Google Sheets** dan **Google Apps Script** yang terintegrasi dengan **Telegram Bot** (gratis *unlimited*), **Gemini AI** (baca otomatis foto bukti QRIS/transfer/struk belanja), serta opsional **Meta WhatsApp Cloud API Resmi**.
+Sistem pencatatan keuangan pribadi/usaha berbasis **Google Sheets** dan **Google Apps Script** yang terintegrasi dengan:
+- **Telegram Bot** (gratis *unlimited*),
+- **Gemini AI** (scan otomatis foto bukti QRIS/transfer/struk belanja + **Asisten Keuangan AI** teman diskusi budget),
+- **Website Dashboard Interaktif** (*Liquid Glass UI*, **Saving Rate %**, peringkat pengeluaran, grafik, & maskot Kucing Kasir) yang di-hosting langsung di Google Apps Script tanpa perlu server tambahan,
+- serta opsional **Meta WhatsApp Cloud API Resmi**.
+
+---
+
+> **Manual Book PDF (Lengkap dengan Simulasi Data Dummy):** Unduh dan baca **[Manual-Book-Pencatatan-Keuangan-AI.pdf](./Manual-Book-Pencatatan-Keuangan-AI.pdf)** untuk panduan visual instalasi, simulasi transaksi, dan penggunaan website dashboard.
 
 ---
 
-## Cara Meminta Bantuan AI (ChatGPT / Gemini / Claude)
-File `README.md` ini dirancang **AI-friendly**. Jika Anda mengalami kendala saat memasang di HP/laptop atau ingin memodifikasi fitur:
-1. Unggah atau tempel seluruh isi file `README.md` dan `Code.gs` ke AI pilihan Anda (Gemini, ChatGPT, atau Claude).
-2. Gunakan prompt seperti ini:
-   > *"Saya sedang memasang sistem pencatatan keuangan dari README ini. Saat ini saya sampai di Langkah [X], dan kendala saya adalah [jelaskan/tempel screenshot error]. Tolong pandu saya langkah demi langkah."*
+## Cara Meminta Bantuan AI Lain (ChatGPT / Gemini / Claude) Saat Instalasi
+File `README.md` ini dirancang **AI-ready**. Jika Anda orang baru yang ingin memasang sistem ini dan mengalami kendala atau butuh panduan interaktif bersama AI pilihan Anda:
+
+### 1. File yang Perlu Diberikan ke AI
+Unduh/buka dari repository ini:
+1. `README.md` (panduan arsitektur & langkah instalasi ini)
+2. `Code.gs` (backend Google Apps Script)
+3. `index.html` (tampilan Website Dashboard)
+
+### 2. Template Prompt Siap Pakai (Tinggal Copy-Paste ke AI)
+**A. Jika ingin dipandu instalasi dari awal:**
+> *"Saya ingin memasang sistem pencatatan keuangan gratis dari repo ini ke Google Sheets, Telegram, Gemini AI, dan Web Dashboard Apps Script. Ini file `README.md`-nya. Tolong pandu saya satu per satu mulai dari Langkah 1, tunggu konfirmasi saya sebelum lanjut ke langkah berikutnya."*
+
+**B. Jika mengalami error:**
+> *"Saya sedang memasang sistem pencatatan keuangan dari `README.md` ini. Saya sampai di Langkah [X], dan muncul error berikut: [tempel pesan error / screenshot / Execution Log Apps Script]. Tolong jelaskan penyebabnya dan beri langkah perbaikannya."*
+
+**C. Jika ingin modifikasi/kustomisasi fitur:**
+> *"Berdasarkan `Code.gs` dan `index.html` ini, saya ingin mengubah/menambahkan fitur [jelaskan kebutuhan Anda, misal: tambah kategori baru / ubah target saving rate dari 20% jadi 30%]. Berikan kode perubahannya saja dengan jelas."*
+
+### 3. Catatan Teknis Penting untuk AI Pembantu
+Agar AI lain tidak salah memberi saran saat membantu Anda:
+- **Deployment Apps Script:** Setiap perubahan di `Code.gs` atau `index.html` wajib di-deploy via **Deploy → Manage deployments → Edit (ikon pensil) → Version: `New version` → Deploy** agar URL `/exec` tetap sama.
+- **Webhook Telegram:** `doPost(e)` wajib mengembalikan `HtmlService.createHtmlOutput('OK')` (bukan `ContentService`) agar Telegram tidak terkena `302 Redirect` dan mengulang pesan.
+- **Gemini API Key (`AQ.`):** Key dari Google AI Studio wajib dikirim via HTTP header `x-goog-api-key` ke endpoint `https://generativelanguage.googleapis.com/v1beta/interactions` (dengan `Api-Revision: 2026-05-20`), **bukan** lewat query parameter `?key=`.
+- **Web Dashboard:** `index.html` di-serve langsung oleh `doGet(e)` Apps Script menggunakan `HtmlService.createHtmlOutputFromFile('index')` dan berkomunikasi lewat `google.script.run` (`getDashboardData`, `runWebCommand`, `askFinancialAdvisor`).
 
 ---
+
 ## Fitur Utama
 1. **Catat Transaksi Cepat via Chat:**
    - Mendukung pemisahan dompet **`TUNAI` (Cash)** dan **`BANK` (Non-Tunai / QRIS / Transfer)**.
    - Mendukung penulisan nominal fleksibel (`25000`, `25.000`, `25k`, `25rb`, `100 ribu`, `1.5 juta`).
-2. **Tarik Tunai & Setor Tunai (`Bank ↔ Tunai`):**
+2. **Tarik Tunai & Setor Tunai (`Bank <-> Tunai`):**
    - Ketik `ambil 100 ribu ke bank cimb niaga` → Saldo Bank berkurang, Saldo Tunai bertambah, tanpa mengotori total Pemasukan/Pengeluaran.
    - Ketik `setor 100 ribu ke bank bca` → Saldo Tunai berkurang, Saldo Bank bertambah.
-3. **Scan Otomatis Bukti QRIS, Transfer & Struk Belanja (Gemini AI):**
+3. **Investasi & Pencairan Investasi:**
+   - Ketik `invest 500rb bibit tf` dan `cair invest 500rb bibit tf`, serta cek `porto` untuk ringkasan portofolio.
+4. **Scan Otomatis Bukti QRIS, Transfer & Struk Belanja (Gemini AI):**
    - Cukup **kirim/share foto screenshot bukti transfer/QRIS atau foto struk kasir** ke bot Telegram (atau WhatsApp Meta).
    - Gemini AI otomatis mengekstrak **Nominal, Kategori, Keterangan, Akun (`BANK`/`TUNAI`)**, serta membedakan **`MASUK` vs `KELUAR`** berdasarkan nama pemilik rekening (`OWNER_NAME`).
-4. **Laporan Keuangan Real-Time:**
-   - `saldo` — Ringkasan Pemasukan, Pengeluaran, **Saldo Tunai**, **Saldo Bank**, dan **Total Saldo**.
-   - `hari ini` — Rincian transaksi hari ini.
-   - `minggu ini` & `minggu lalu` — Laporan mingguan (periode **Minggu s/d Sabtu**).
-   - `bulan ini` — Rekap bulanan + pengeluaran per kategori (diurutkan dari yang terbesar).
-   - `riwayat` — 5 transaksi terakhir beserta **ID transaksi**.
-5. **Hapus & Koreksi Transaksi:**
-   - `hapus` — Menghapus transaksi terakhir.
-   - `hapus TRX-...` — Menghapus transaksi tertentu berdasarkan ID.
-   - `edit TRX-... keluar 25000 makan tf` — Mengubah data transaksi berdasarkan ID.
+5. **Laporan Keuangan Real-Time di Chat:**
+   - `saldo` — Pemasukan, Pengeluaran, Saldo Tunai, Saldo Bank, Total Kas, & Total Investasi.
+   - `hari ini`, `minggu ini` (Minggu–Sabtu), `minggu lalu`, `bulan ini`, `report 27 des 2026-2 jan 2027`, dan `riwayat`.
+6. **Website Dashboard Interaktif (Langsung di Apps Script):**
+   - **Ringkasan Saving Rate (%)**: Persentase tabungan/investasi dan total dana tersimpan terhadap pemasukan (dengan indikator target ideal `≥ 20%`).
+   - **✨ Asisten Keuangan AI**: Fitur chat di website yang membaca data keuangan nyata Anda untuk diskusi budget 50/30/20, target dana darurat, dan strategi menabung.
+   - **Peringkat Pengeluaran Terbanyak (`#1`, `#2`, ...)**: Klik kategori untuk menyaring tabel transaksi.
+   - **UI Liquid Glass & Maskot Kucing Kasir**: Latar animasi air biru interaktif, filter bulan/akun/pencarian, tambah/hapus transaksi langsung dari web, auto-refresh 15 detik, dan maskot kucing (Maine Coon Putih, Oyen, Calico, Tuxedo, British Abu-abu).
+7. **Hapus & Koreksi Transaksi:**
+   - `hapus`, `hapus TRX-...`, dan `edit TRX-... keluar 25000 makan tf`.
 
 ---
 
 ## Arsitektur Sistem
 ```text
-[Telegram Bot / Meta WA]
-         │
-         ▼ (Webhook POST)
-[Google Apps Script (Web App /exec)]
-    ├── Teks Perintah ──► Parser & Laporan ──► [Google Sheets: Transaksi & Ringkasan]
-    └── Foto QRIS/Struk ─► [Gemini AI API] ───► Ekstrak JSON ──► [Google Sheets]
+[Telegram Bot / Meta WA] ──► (Webhook POST) ──► [Google Apps Script (/exec)]
+                                                      ├── Teks Perintah ──► Parser & Laporan ──► [Google Sheets]
+                                                      ├── Foto QRIS/Struk ─► [Gemini AI API] ───► [Google Sheets]
+                                                      └── Browser User ──► [index.html (Web Dashboard + Asisten AI)]
 ```
 
 ---
@@ -49,13 +78,13 @@ File `README.md` ini dirancang **AI-friendly**. Jika Anda mengalami kendala saat
 ## Langkah 1: Siapkan Google Sheets & Google Apps Script
 1. Buka **[sheets.new](https://sheets.new)** untuk membuat Google Spreadsheet baru (beri nama misal: `Laporan Keuangan`).
 2. Klik menu **Extensions** (Ekstensi) → **Apps Script**.
-3. Hapus seluruh kode bawaan di `Code.gs`, lalu salin seluruh isi file `Code.gs` dari proyek ini ke editor Apps Script.
+3. Hapus seluruh kode bawaan di `Code.gs`, lalu salin seluruh isi file `Code.gs` dari repository ini ke editor Apps Script.
 4. Simpan dengan menekan **`Ctrl + S`**.
 5. Pada dropdown fungsi di toolbar atas, pilih **`setupSheet`** → klik **Run** (`▷`).
    - Jika muncul permintaan izin (*Authorization required*), klik **Review permissions** → pilih akun Google Anda → **Advanced** → **Go to ... (unsafe)** → **Allow**.
-   - Setelah selesai, tab **`Transaksi`** dan dashboard interaktif **`Ringkasan`** (**Monthly Budget Report** dengan dropdown `Month`, 4 kartu **Income / Saving / Expenses / Balance**, posisi saldo Tunai & Bank real-time, tabel kategori, serta 2 grafik otomatis) langsung terbentuk di Google Sheets Anda.
+   - Setelah selesai, tab **`Transaksi`** dan dashboard **`Ringkasan`** (*Monthly Budget Report*) langsung terbentuk di Google Sheets Anda.
 
-### Deploy sebagai Web App (Mendapatkan URL Webhook)
+### Deploy sebagai Web App (Mendapatkan URL `/exec`)
 1. Di editor Apps Script, klik tombol biru **Deploy** → **New deployment**.
 2. Klik ikon roda gigi di *Select type* → pilih **Web app**.
 3. Atur:
@@ -64,45 +93,24 @@ File `README.md` ini dirancang **AI-friendly**. Jika Anda mengalami kendala saat
 4. Klik **Deploy**, lalu salin **Web app URL** (berakhiran `/exec`).
 5. Tempel URL tersebut ke variabel `WEB_APP_URL` di bagian `CONFIG` pada `Code.gs`.
 
-> **Penting:** Setiap kali Anda mengubah kode di `Code.gs`, Anda **wajib** melakukan deploy ulang agar perubahan aktif di webhook:
+> **Penting:** Setiap kali mengubah kode di `Code.gs` atau `index.html`, Anda **wajib** deploy versi baru:
 > **Deploy → Manage deployments → ikon pensil (Edit) → Version: `New version` → Deploy**.
-> *(Dengan cara ini, URL `/exec` Anda tidak akan berubah).*
 
 ---
 
-## Langkah 2: Integrasi Gemini AI (Wajib untuk Scan QRIS / Struk)
+## Langkah 2: Integrasi Gemini AI (Scan QRIS & Asisten Keuangan AI)
+Sistem ini menggunakan **Gemini API** dari Google AI Studio untuk membaca gambar bukti transaksi dan menjalankan fitur **✨ Asisten AI** di dashboard web.
 
-Sistem ini menggunakan **Gemini API (Free Tier)** dari Google AI Studio untuk membaca gambar bukti pembayaran secara akurat.
-
-### A. Cara Mendapatkan Gemini API Key (Gratis)
 1. Buka **[https://aistudio.google.com/apikey](https://aistudio.google.com/apikey)** dan login dengan akun Google Anda.
 2. Klik **Create API key** → salin API key yang muncul.
 3. Masukkan ke bagian `CONFIG` di `Code.gs`:
    ```js
    GEMINI_API_KEY: 'ISI_GEMINI_API_KEY_ANDA',
    GEMINI_MODEL: 'gemini-4-hydrogen',
-   OWNER_NAME: 'Nama Lengkap Sesuai Rekening Anda',
+   OWNER_NAME: 'NAMA_LENGKAP_SESUAI_REKENING',
    ```
-   > **Tips `OWNER_NAME`:** Isi sesuai nama yang tertera di rekening bank Anda. Jika nama Anda muncul di bagian **"Ke / Transfer to / Penerima"**, AI otomatis mencatatnya sebagai **`MASUK`**. Jika muncul di **"Dari / Transfer from / Pengirim"**, otomatis dicatat sebagai **`KELUAR`**.
-
-### B. Cara Kerja Teknis Integrasi Gemini AI di `Code.gs`
-Bagi developer atau pengguna yang ingin mengembangkan lebih lanjut:
-- **Endpoint & Autentikasi:** Menggunakan REST API `https://generativelanguage.googleapis.com/v1beta/interactions` dengan header `x-goog-api-key` dan `Api-Revision: 2026-05-20`.
-- **Resiliensi & Fallback Model:** Fungsi `extractReceiptWithGemini()` otomatis mencoba berurutan:
-  `gemini-3.5-flash-lite` → `gemini-3.6-flash` → `gemini-3.8-flash` → `gemini-4-hydrogen`.
-  Jika salah satu model mengalami lonjakan trafik (`503` / `429`), sistem otomatis berpindah ke model cadangan dalam permintaan yang sama.
-- **Structured Output JSON:** Memaksa Gemini mengembalikan JSON terstruktur:
-  ```json
-  {
-    "is_receipt": true,
-    "tipe": "KELUAR",
-    "nominal": 25000,
-    "kategori": "Makan",
-    "keterangan": "Warung Sate",
-    "akun": "BANK"
-  }
-  ```
-- **Kustomisasi Kategori:** Anda dapat mengubah daftar kategori pada variabel `prompt` di fungsi `extractReceiptWithGemini()` sesuai kebutuhan (misal menambah kategori `Gaji`, `Investasi`, `Cicilan`, dll.).
+   > **Tips `OWNER_NAME`:** Isi sesuai nama yang tertera di rekening bank Anda agar AI otomatis membedakan transfer **`MASUK`** ("Ke / Penerima") vs **`KELUAR`** ("Dari / Pengirim").
+   > **Catatan Privasi:** Pada *Free Tier* Google AI Studio, jangan masukkan info rahasia seperti PIN/password/nomor rekening lengkap di kolom keterangan transaksi.
 
 ---
 
@@ -116,39 +124,32 @@ Bagi developer atau pengguna yang ingin mengembangkan lebih lanjut:
 4. Simpan (`Ctrl + S`) dan **Deploy New version**.
 5. Di editor Apps Script, pilih fungsi **`setupTelegramWebhook`** pada dropdown toolbar → klik **Run**.
    - Pastikan log menampilkan: `{"ok":true,"result":true,"description":"Webhook was set"}`.
-   - Fungsi ini otomatis menyertakan `&drop_pending_updates=true` dan `doPost` mengembalikan `HtmlService.createHtmlOutput('OK')` agar tidak terkena `302 Redirect` dari Google Apps Script.
 6. **Amankan Bot (Sangat Disarankan):**
    - Lakukan 1 transaksi tes di bot Telegram Anda.
    - Buka sheet **`Transaksi`**, lihat angka ID di dalam tanda kurung pada kolom **`Pengirim`** (misal `123456789`).
-   - Masukkan ID tersebut ke `ALLOWED_TELEGRAM_IDS: ['123456789'],` di `Code.gs`, lalu **Deploy New version** agar orang lain tidak bisa mengakses bot Anda.
+   - Masukkan ID tersebut ke `ALLOWED_TELEGRAM_IDS: ['123456789'],` di `Code.gs`, lalu **Deploy New version** agar orang lain tidak bisa memakai bot Anda.
 
 ---
 
-## Langkah 4 (Opsional): Setup WhatsApp Resmi (Meta Cloud API)
-Jika Anda ingin bisa mencatat transaksi (teks maupun foto bukti transfer) juga melalui WhatsApp resmi:
-1. Buka **[developers.facebook.com](https://developers.facebook.com/)** → **My Apps → Create App → Other / Connect with customers through WhatsApp**.
+## Langkah 4: Pasang Website Dashboard (`index.html`) di Google Apps Script
+1. Di editor **Apps Script**, klik **`+` → `HTML`** di panel kiri (*Files*) lalu beri nama **`index`** *(otomatis menjadi `index.html`)*.
+2. Hapus kode bawaannya, lalu salin seluruh isi file `index.html` dari repository ini → tekan **`Ctrl + S`**.
+3. Klik **Deploy → Manage deployments → ikon pensil (Edit) → Version: `New version` → Deploy**.
+4. Buka langsung **Web app URL (`/exec`)** Anda di browser HP atau laptop! *(Di Chrome HP, pilih **Add to Home screen** agar tampil seperti aplikasi).*
+
+---
+
+## Langkah 5 (Opsional): Setup WhatsApp Resmi (Meta Cloud API)
+Jika Anda ingin mencatat transaksi teks/foto juga lewat WhatsApp resmi:
+1. Buka **[developers.facebook.com](https://developers.facebook.com/)** → **My Apps → Create App → Connect with customers through WhatsApp**.
 2. Di menu **WhatsApp → Configuration (Webhook)**:
    - **Callback URL**: URL `/exec` Apps Script Anda.
-   - **Verify token**: samakan dengan `META_VERIFY_TOKEN` di `Code.gs`.
+   - **Verify token**: samakan dengan `META_VERIFY_TOKEN` di `Code.gs` (isi bebas, misal kata sandi unik Anda sendiri).
    - Klik **Verify and save**, lalu aktifkan **Subscribe** pada field **`messages`**.
-3. Di menu **Publish**, isi **Privacy Policy URL** di *App settings → Basic* (bisa pakai Google Docs yang di-share publik), lalu klik **Publish** agar pesan WhatsApp asli diteruskan ke webhook.
-4. Buat **Permanent System User Token** di **business.facebook.com/settings → Users → System users** (assign aset App & WhatsApp Account, centang `whatsapp_business_messaging` dan `whatsapp_business_management`).
-5. Masukkan `META_PHONE_NUMBER_ID`, `META_ACCESS_TOKEN`, dan `ALLOWED_NUMBERS` di `Code.gs`, lalu jalankan fungsi **`subscribeWaba()`** (ganti `wabaId` dengan *Messaging Account ID* Anda) satu kali dan **Deploy New version**.
-
-> **Catatan Meta Cloud API:** Untuk akun bisnis yang belum menyelesaikan *Business Verification* (dokumen legalitas perusahaan), Meta membatasi pengiriman pesan keluar (`Error 131031: Business Account locked`). Namun, **input catatan teks dan foto dari WhatsApp tetap masuk ke Google Sheets**, sementara laporan & konfirmasi interaktif dapat Anda gunakan lewat **Telegram Bot**.
+3. Isi `META_PHONE_NUMBER_ID`, `META_ACCESS_TOKEN`, dan `ALLOWED_NUMBERS` di `Code.gs`, lalu **Deploy New version**.
 
 ---
 
----
-
-## Langkah 5: Pasang Website Dashboard (`index.html`) di Google Apps Script
-Selain melihat data di Google Sheets, Anda juga bisa membuka **Website Buku Keuangan** yang bersih dan interaktif langsung dari URL `/exec` Anda (tanpa perlu server tambahan atau Vercel):
-- **Fitur Website:** 4 Kartu Ringkasan (*Pemasukan, Tabungan/Investasi, Pengeluaran, Sisa Bulan Ini*), **Peringkat Pengeluaran Terbanyak (`#1`, `#2`, `#3`...)** yang bisa diklik untuk menyaring transaksi, **Grafik Distribusi**, **Posisi Saldo Real-Time (Tunai, Bank, Investasi, Kekayaan)**, **Auto-Refresh 15 detik**, serta tombol **`+ Catat Transaksi`** & **Hapus** langsung dari web.
-- **Cara Pasang:**
-  1. Di editor **Apps Script**, klik **`+` → `HTML`** di sebelah kiri (*Files*) lalu beri nama **`index`** *(otomatis menjadi `index.html`)*.
-  2. Hapus kode bawaannya, lalu salin seluruh isi file `index.html` dari repo/ZIP ini → tekan **`Ctrl + S`**.
-  3. Klik **Deploy → Manage deployments → ikon pensil (Edit) → Version: `New version` → Deploy**.
-  4. Buka langsung **Web app URL (`/exec`)** Anda di browser HP atau laptop — dashboard langsung terbuka otomatis! *(Di Chrome HP, pilih **Add to Home screen** agar tampil seperti aplikasi).*
 ## Panduan Perintah Chat
 
 | Kebutuhan | Contoh Chat | Keterangan |
@@ -175,7 +176,7 @@ Selain melihat data di Google Sheets, Anda juga bisa membuka **Website Buku Keua
 ---
 
 ## Troubleshooting Umum
-- **Bot Telegram mengulang pesan `/start` terus-menerus:** Pastikan `doPost` mengembalikan `HtmlService.createHtmlOutput('OK')` (bukan `ContentService`), lalu jalankan ulang `setupTelegramWebhook()` untuk membersihkan antrean lama.
+- **Bot Telegram mengulang pesan `/start` terus-menerus:** Pastikan `doPost` mengembalikan `HtmlService.createHtmlOutput('OK')`, lalu jalankan ulang `setupTelegramWebhook()`.
 - **Gambar QRIS gagal dibaca (`HTTP 400`):** Pastikan `GEMINI_API_KEY` dikirim melalui header `x-goog-api-key` (sudah ditangani otomatis di `Code.gs`).
 - **Gemini `503` (High Demand):** Sudah ditangani otomatis dengan *fallback* ke beberapa model Flash secara berurutan.
-- **Perubahan `Code.gs` tidak berpengaruh saat chat:** Pastikan Anda sudah melakukan **Deploy → Manage deployments → Edit → New version → Deploy**.
+- **Perubahan `Code.gs` / `index.html` belum muncul:** Pastikan Anda sudah melakukan **Deploy → Manage deployments → Edit → New version → Deploy**.

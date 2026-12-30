@@ -1,4 +1,4 @@
-﻿/**
+/**
  * ============================================================================
  * SISTEM PENCATATAN KEUANGAN: TELEGRAM BOT + META WA -> GOOGLE SHEETS
  * Fitur:
@@ -35,6 +35,11 @@ const CONFIG = {
   META_AUTO_REPLY: false,
 
   AUTO_REPLY: true,
+
+  // --- KEAMANAN LOGIN WEBSITE (SHA-256 + SALT) ---
+  WEB_LOGIN_USER: 'admin',
+  WEB_LOGIN_SALT: 'ganti_salt_unik_anda',
+  WEB_LOGIN_PASSWORD_HASH: 'cbf10df19c769e256bc6cbba5f39782c2a3c66b74da721fd50f80991e3a29de8' // Default password: admin123,
 };
 
 // ==================== SETUP AWAL SHEET & WEBHOOK ====================
@@ -349,29 +354,19 @@ function doGet(e) {
   }
 
   if (params.action === 'dashboard') {
+    try {
+      verifyWebSession(params.token);
+    } catch (_) {
+      return jsonResponse({ status: 'error', message: 'UNAUTHORIZED' });
+    }
     const transactions = getAllTransactions();
     const summary = calculateSummary(transactions);
-    return ContentService.createTextOutput(
-      JSON.stringify({
-        status: 'ok',
-        summary: summary,
-        transactions: transactions,
-        timestamp: Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy-MM-dd HH:mm:ss'),
-      })
-    ).setMimeType(ContentService.MimeType.JSON);
-  }
-
-  if (params.action === 'dashboard') {
-    const transactions = getAllTransactions();
-    const summary = calculateSummary(transactions);
-    return ContentService.createTextOutput(
-      JSON.stringify({
-        status: 'ok',
-        summary: summary,
-        transactions: transactions,
-        timestamp: Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy-MM-dd HH:mm:ss'),
-      })
-    ).setMimeType(ContentService.MimeType.JSON);
+    return jsonResponse({
+      status: 'ok',
+      summary: summary,
+      transactions: transactions,
+      timestamp: Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy-MM-dd HH:mm:ss'),
+    });
   }
 
   if (params.page !== 'status') {
@@ -384,18 +379,6 @@ function doGet(e) {
       // Fallback ke JSON status jika file HTML 'index' belum dibuat di Apps Script
     }
   }
-
-  if (params.page !== 'status') {
-    try {
-      return HtmlService.createHtmlOutputFromFile('index')
-        .setTitle('Buku Keuangan — Monthly Budget Report')
-        .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-        .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-    } catch (_) {
-      // Fallback ke JSON status jika file HTML 'index' belum dibuat di Apps Script
-    }
-  }
-
   return ContentService.createTextOutput(
     JSON.stringify({
       status: 'ok',
@@ -405,8 +388,51 @@ function doGet(e) {
   ).setMimeType(ContentService.MimeType.JSON);
 }
 
-// ==================== API KHUSUS GOOGLE APPS SCRIPT HTML (google.script.run) ====================
-function getDashboardData() {
+// ==================== API & KEAMANAN SESI GOOGLE APPS SCRIPT HTML ====================
+function sha256Hex(text) {
+  const rawHash = Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_256,
+    String(text || ''),
+    Utilities.Charset.UTF_8
+  );
+  return rawHash
+    .map((b) => ('0' + ((b < 0 ? b + 256 : b).toString(16))).slice(-2))
+    .join('');
+}
+
+function generatePasswordHash(plainPassword) {
+  const hash = sha256Hex(CONFIG.WEB_LOGIN_SALT + String(plainPassword || ''));
+  Logger.log('Password Hash: ' + hash);
+  return hash;
+}
+
+function verifyWebSession(token) {
+  const t = String(token || '').trim();
+  if (!t) throw new Error('UNAUTHORIZED');
+  const valid = CacheService.getScriptCache().get('web_sess_' + t);
+  if (valid !== '1') throw new Error('UNAUTHORIZED');
+  return true;
+}
+
+function loginWeb(username, password) {
+  const u = String(username || '').trim();
+  const pHash = sha256Hex(CONFIG.WEB_LOGIN_SALT + String(password || ''));
+  if (u !== CONFIG.WEB_LOGIN_USER || pHash !== CONFIG.WEB_LOGIN_PASSWORD_HASH) {
+    return { status: 'error', message: 'Username atau password salah.' };
+  }
+  const token = Utilities.getUuid();
+  CacheService.getScriptCache().put('web_sess_' + token, '1', 21600);
+  return { status: 'ok', token: token, user: u };
+}
+
+function logoutWeb(token) {
+  const t = String(token || '').trim();
+  if (t) CacheService.getScriptCache().remove('web_sess_' + t);
+  return { status: 'ok' };
+}
+
+function getDashboardData(token) {
+  verifyWebSession(token);
   const transactions = getAllTransactions();
   return {
     status: 'ok',
@@ -416,25 +442,90 @@ function getDashboardData() {
   };
 }
 
-function runWebCommand(cmd) {
+function runWebCommand(cmd, token) {
+  verifyWebSession(token);
   const replyText = handleCommand('Web Dashboard', String(cmd || ''));
   return { status: 'success', reply: replyText };
 }
 
-// ==================== API KHUSUS GOOGLE APPS SCRIPT HTML (google.script.run) ====================
-function getDashboardData() {
-  const transactions = getAllTransactions();
-  return {
-    status: 'ok',
-    summary: calculateSummary(transactions),
-    transactions: transactions,
-    timestamp: Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy-MM-dd HH:mm:ss'),
-  };
-}
+function askFinancialAdvisor(userMessage, monthFilter, history, token) {
+  verifyWebSession(token);
+  if (!CONFIG.GEMINI_API_KEY || CONFIG.GEMINI_API_KEY === 'ISI_GEMINI_API_KEY_ANDA') {
+    return {
+      status: 'error',
+      reply: 'GEMINI_API_KEY belum diisi di Code.gs. Silakan isi terlebih dahulu agar Asisten AI aktif.',
+    };
+  }
 
-function runWebCommand(cmd) {
-  const replyText = handleCommand('Web Dashboard', String(cmd || ''));
-  return { status: 'success', reply: replyText };
+  const question = String(userMessage || '').trim();
+  if (!question) {
+    return { status: 'error', reply: 'Pertanyaan tidak boleh kosong.' };
+  }
+
+  const allTransactions = getAllTransactions();
+  const allSummary = calculateSummary(allTransactions);
+  const activeMonth = monthFilter || Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy-MM');
+  const monthList =
+    activeMonth === 'SEMUA'
+      ? allTransactions
+      : allTransactions.filter((t) => (t.tanggal || '').startsWith(activeMonth));
+  const mSummary = calculateSummary(monthList);
+
+  const catOut = {};
+  for (let i = 0; i < monthList.length; i++) {
+    if (monthList[i].tipe === 'KELUAR') {
+      const cat = monthList[i].kategori || 'Umum';
+      catOut[cat] = (catOut[cat] || 0) + monthList[i].nominal;
+    }
+  }
+  const topCats = Object.keys(catOut)
+    .sort((a, b) => catOut[b] - catOut[a])
+    .slice(0, 5)
+    .map((k) => `${k}: ${formatRupiah(catOut[k])}`)
+    .join(', ');
+
+  const investRate = mSummary.masuk > 0 ? ((mSummary.totalInvest / mSummary.masuk) * 100).toFixed(1) : '0.0';
+  const totalSaved = mSummary.masuk > 0 ? Math.max(0, mSummary.masuk - mSummary.keluar) : 0;
+  const totalSaveRate = mSummary.masuk > 0 ? ((totalSaved / mSummary.masuk) * 100).toFixed(1) : '0.0';
+
+  const recentTrx = allTransactions
+    .slice(-10)
+    .reverse()
+    .map((t) => `- ${t.tanggal} | ${t.tipe} (${t.akun}) | ${t.kategori}: ${formatRupiah(t.nominal)} (${t.keterangan})`)
+    .join('\n');
+
+  const safeHistory = Array.isArray(history) ? history.slice(-6) : [];
+  const historyText = safeHistory
+    .map((h) => `${h.role === 'user' ? 'User' : 'Advisor'}: ${String(h.text || '').slice(0, 400)}`)
+    .join('\n');
+
+  const prompt =
+    `Kamu adalah Asisten & Perencana Keuangan Pribadi yang ramah, cerdas, dan praktis untuk "${CONFIG.OWNER_NAME || 'Pemilik Buku Keuangan'}".\n` +
+    `Jawab dalam Bahasa Indonesia yang santai namun profesional, langsung ke inti, dan gunakan angka nyata dari data di bawah ini.\n\n` +
+    `=== RINGKASAN PERIODE (${activeMonth}) ===\n` +
+    `- Pemasukan: ${formatRupiah(mSummary.masuk)}\n` +
+    `- Tabungan / Investasi: ${formatRupiah(mSummary.totalInvest)} (${investRate}% dari pemasukan)\n` +
+    `- Pengeluaran: ${formatRupiah(mSummary.keluar)}\n` +
+    `- Sisa Cashflow Periode: ${formatRupiah(mSummary.masuk - mSummary.totalInvest - mSummary.keluar)}\n` +
+    `- Total Potensi Saving Rate (Invest + Sisa Cashflow): ${totalSaveRate}%\n` +
+    `- Top Pengeluaran: ${topCats || 'Belum ada pengeluaran'}\n\n` +
+    `=== POSISI SALDO REAL-TIME (KESELURUHAN) ===\n` +
+    `- Tunai (Cash): ${formatRupiah(allSummary.saldoTunai)}\n` +
+    `- Bank (Non-Tunai): ${formatRupiah(allSummary.saldoBank)}\n` +
+    `- Total Kas Tersedia: ${formatRupiah(allSummary.saldo)}\n` +
+    `- Portofolio Investasi: ${formatRupiah(allSummary.totalInvest)}\n` +
+    `- Total Kekayaan: ${formatRupiah(allSummary.totalKekayaan)}\n\n` +
+    `=== 10 TRANSAKSI TERAKHIR ===\n${recentTrx || 'Belum ada transaksi'}\n\n` +
+    (historyText ? `=== RIWAYAT DISKUSI ===\n${historyText}\n\n` : '') +
+    `=== PERTANYAAN USER ===\n${question}\n\n` +
+    `Berikan saran konkret, poin-poin rapi (maksimal 250 kata), dan bila relevan beri target persentase atau nominal Rupiah yang realistis.`;
+
+  const parsedRes = callGeminiInteractions([{ type: 'text', text: prompt }], null);
+  const replyText = findTextInGeminiResponse(parsedRes, '');
+  if (!replyText) {
+    throw new Error('Respons AI kosong. Keys: ' + Object.keys(parsedRes || {}).join(',') + ' | Out: ' + JSON.stringify((parsedRes && (parsedRes.outputs || parsedRes.output)) || parsedRes).slice(0, 350));
+  }
+  return { status: 'ok', reply: replyText };
 }
 
 function doPost(e) {
@@ -1650,33 +1741,103 @@ function processReceiptImage(sender, base64Data, mimeType, caption) {
     `_Salah baca? Ketik \`hapus\` atau \`edit ${trxId} ...\`_`
   );
 }
-function findJsonTextInGeminiResponse(node) {
+function findTextInGeminiResponse(node, requiredSubstring) {
   if (!node) return '';
-  if (typeof node === 'string') {
-    const t = node.trim();
-    if (t.includes('is_receipt') && t.includes('{')) return t;
-    return '';
-  }
   if (Array.isArray(node)) {
     for (let i = node.length - 1; i >= 0; i--) {
-      const found = findJsonTextInGeminiResponse(node[i]);
+      const found = findTextInGeminiResponse(node[i], requiredSubstring);
       if (found) return found;
     }
     return '';
   }
   if (typeof node === 'object') {
     if (node.type === 'thought' || node.thought === true) return '';
-    if (typeof node.text === 'string' && node.text.includes('is_receipt')) {
-      return node.text.trim();
+    const textKeys = ['output_text', 'text', 'content', 'value'];
+    for (let i = 0; i < textKeys.length; i++) {
+      const v = node[textKeys[i]];
+      if (typeof v === 'string') {
+        const s = v.trim();
+        if (s && (!requiredSubstring || s.includes(requiredSubstring))) return s;
+      }
     }
+    const skipKeys = ['id', 'status', 'model', 'role', 'type', 'object', 'usage', 'input', 'created_at', 'updated_at', 'mime_type', 'modality'];
     const keys = Object.keys(node);
     for (let i = 0; i < keys.length; i++) {
-      const found = findJsonTextInGeminiResponse(node[keys[i]]);
-      if (found) return found;
+      const k = keys[i];
+      if (skipKeys.includes(k)) continue;
+      const val = node[k];
+      if (val && typeof val === 'object') {
+        const found = findTextInGeminiResponse(val, requiredSubstring);
+        if (found) return found;
+      }
     }
   }
   return '';
 }
+
+function callGeminiInteractions(inputContent, responseFormat) {
+  const models = [
+    'gemini-3.5-flash-lite',
+    'gemini-3.6-flash',
+    'gemini-3.8-flash',
+    CONFIG.GEMINI_MODEL || 'gemini-4-hydrogen',
+  ];
+
+  let code = 0;
+  let body = '';
+  let lastErr = '';
+
+  for (let i = 0; i < models.length; i++) {
+    const model = models[i];
+    const url = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+    const headers = {
+      'x-goog-api-key': CONFIG.GEMINI_API_KEY,
+      'Api-Revision': '2026-05-20',
+    };
+    const payload = {
+      model: model,
+      input: inputContent,
+    };
+    if (responseFormat) {
+      payload.response_format = responseFormat;
+    }
+
+    try {
+      const res = UrlFetchApp.fetch(url, {
+        method: 'post',
+        contentType: 'application/json',
+        headers: headers,
+        payload: JSON.stringify(payload),
+        muteHttpExceptions: true,
+      });
+
+      code = res.getResponseCode();
+      body = res.getContentText();
+      Logger.log(`Gemini (interactions/${model}) Status: ${code}`);
+
+      if (code >= 200 && code < 300) {
+        return JSON.parse(body);
+      }
+
+      try {
+        const errObj = JSON.parse(body);
+        lastErr = `HTTP ${code}: ${(errObj.error && errObj.error.message) || body.slice(0, 120)}`;
+      } catch (_) {
+        lastErr = `HTTP ${code}`;
+      }
+    } catch (fetchErr) {
+      lastErr = fetchErr.message;
+      Logger.log(`Gemini (interactions/${model}) Fetch Error: ${lastErr}`);
+    }
+
+    if (i < models.length - 1) {
+      Utilities.sleep(800);
+    }
+  }
+
+  throw new Error('Gemini API error (' + (lastErr || code) + ')');
+}
+
 function extractReceiptWithGemini(base64Data, mimeType, caption) {
   const ownerName = CONFIG.OWNER_NAME || 'Ignasius Andrian Oktaviano';
   const prompt =
@@ -1695,124 +1856,32 @@ function extractReceiptWithGemini(base64Data, mimeType, caption) {
     `- keterangan: jika MASUK tulis nama pengirim + catatan (misal "Dari Yescitito Obed"); jika KELUAR tulis nama penerima/merchant + catatan (jangan tulis ulang nama ${ownerName}). Maks 6 kata.\n` +
     '- akun: "BANK" untuk QRIS, transfer bank, e-wallet (CIMB/SeaBank/BCA/Mandiri/BNI/BRI/GoPay/OVO/Dana/ShopeePay), atau debit; "TUNAI" hanya jika tertulis bayar cash/tunai.';
 
-  const attempts = [
-    { api: 'interactions', model: 'gemini-3.5-flash-lite' },
-    { api: 'interactions', model: 'gemini-3.6-flash' },
-    { api: 'interactions', model: 'gemini-3.8-flash' },
-    { api: 'interactions', model: CONFIG.GEMINI_MODEL || 'gemini-4-hydrogen' },
-  ];
-
-  let code = 0;
-  let body = '';
-  let lastErr = '';
-  let usedApi = '';
-
-  for (let i = 0; i < attempts.length; i++) {
-    const attempt = attempts[i];
-    usedApi = attempt.api;
-
-    let url = '';
-    let headers = { 'x-goog-api-key': CONFIG.GEMINI_API_KEY };
-    let payload = null;
-
-    if (attempt.api === 'generateContent') {
-      url = `https://generativelanguage.googleapis.com/v1beta/models/${attempt.model}:generateContent`;
-      payload = {
-        contents: [
-          {
-            parts: [
-              { text: prompt },
-              { inlineData: { mimeType: mimeType, data: base64Data } },
-            ],
-          },
-        ],
-        generationConfig: {
-          thinkingConfig: { thinkingBudget: 0 },
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              is_receipt: { type: 'BOOLEAN' },
-              tipe: { type: 'STRING' },
-              nominal: { type: 'NUMBER' },
-              kategori: { type: 'STRING' },
-              keterangan: { type: 'STRING' },
-              akun: { type: 'STRING' },
-            },
-            required: ['is_receipt', 'tipe', 'nominal', 'kategori', 'keterangan', 'akun'],
-          },
+  const parsedRes = callGeminiInteractions(
+    [
+      { type: 'text', text: prompt },
+      { type: 'image', data: base64Data, mime_type: mimeType },
+    ],
+    {
+      type: 'text',
+      mime_type: 'application/json',
+      schema: {
+        type: 'object',
+        properties: {
+          is_receipt: { type: 'boolean' },
+          tipe: { type: 'string' },
+          nominal: { type: 'number' },
+          kategori: { type: 'string' },
+          keterangan: { type: 'string' },
+          akun: { type: 'string' },
         },
-      };
-    } else {
-      url = 'https://generativelanguage.googleapis.com/v1beta/interactions';
-      headers['Api-Revision'] = '2026-05-20';
-      payload = {
-        model: attempt.model,
-        input: [
-          { type: 'text', text: prompt },
-          { type: 'image', data: base64Data, mime_type: mimeType },
-        ],
-        response_format: {
-          type: 'text',
-          mime_type: 'application/json',
-          schema: {
-            type: 'object',
-            properties: {
-              is_receipt: { type: 'boolean' },
-              tipe: { type: 'string' },
-              nominal: { type: 'number' },
-              kategori: { type: 'string' },
-              keterangan: { type: 'string' },
-              akun: { type: 'string' },
-            },
-            required: ['is_receipt', 'tipe', 'nominal', 'kategori', 'keterangan', 'akun'],
-          },
-        },
-      };
+        required: ['is_receipt', 'tipe', 'nominal', 'kategori', 'keterangan', 'akun'],
+      },
     }
+  );
 
-    try {
-      const res = UrlFetchApp.fetch(url, {
-        method: 'post',
-        contentType: 'application/json',
-        headers: headers,
-        payload: JSON.stringify(payload),
-        muteHttpExceptions: true,
-      });
-
-      code = res.getResponseCode();
-      body = res.getContentText();
-      Logger.log(`Gemini (${attempt.api}/${attempt.model}) Status: ${code} ${body}`);
-
-      if (code >= 200 && code < 300) {
-        break;
-      }
-
-      try {
-        const errObj = JSON.parse(body);
-        lastErr = `HTTP ${code}: ${(errObj.error && errObj.error.message) || body.slice(0, 120)}`;
-      } catch (_) {
-        lastErr = `HTTP ${code}`;
-      }
-    } catch (fetchErr) {
-      lastErr = fetchErr.message;
-      Logger.log(`Gemini (${attempt.api}/${attempt.model}) Fetch Error: ${lastErr}`);
-    }
-
-    if (i < attempts.length - 1) {
-      Utilities.sleep(800);
-    }
-  }
-
-  if (code < 200 || code >= 300) {
-    throw new Error('Gemini API error (' + (lastErr || code) + ')');
-  }
-
-  const parsedRes = JSON.parse(body);
-  const textOut = findJsonTextInGeminiResponse(parsedRes);
-
+  const textOut = findTextInGeminiResponse(parsedRes, 'is_receipt');
   if (!textOut) {
-    throw new Error('Respons Gemini kosong: ' + body.slice(0, 250));
+    throw new Error('Respons Gemini kosong');
   }
   const cleanJson = textOut.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
   const obj = JSON.parse(cleanJson);
