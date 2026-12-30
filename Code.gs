@@ -374,6 +374,28 @@ function doGet(e) {
     ).setMimeType(ContentService.MimeType.JSON);
   }
 
+  if (params.page !== 'status') {
+    try {
+      return HtmlService.createHtmlOutputFromFile('index')
+        .setTitle('Buku Keuangan — Monthly Budget Report')
+        .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+        .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+    } catch (_) {
+      // Fallback ke JSON status jika file HTML 'index' belum dibuat di Apps Script
+    }
+  }
+
+  if (params.page !== 'status') {
+    try {
+      return HtmlService.createHtmlOutputFromFile('index')
+        .setTitle('Buku Keuangan — Monthly Budget Report')
+        .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+        .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+    } catch (_) {
+      // Fallback ke JSON status jika file HTML 'index' belum dibuat di Apps Script
+    }
+  }
+
   return ContentService.createTextOutput(
     JSON.stringify({
       status: 'ok',
@@ -381,6 +403,38 @@ function doGet(e) {
       timestamp: Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy-MM-dd HH:mm:ss'),
     })
   ).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ==================== API KHUSUS GOOGLE APPS SCRIPT HTML (google.script.run) ====================
+function getDashboardData() {
+  const transactions = getAllTransactions();
+  return {
+    status: 'ok',
+    summary: calculateSummary(transactions),
+    transactions: transactions,
+    timestamp: Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy-MM-dd HH:mm:ss'),
+  };
+}
+
+function runWebCommand(cmd) {
+  const replyText = handleCommand('Web Dashboard', String(cmd || ''));
+  return { status: 'success', reply: replyText };
+}
+
+// ==================== API KHUSUS GOOGLE APPS SCRIPT HTML (google.script.run) ====================
+function getDashboardData() {
+  const transactions = getAllTransactions();
+  return {
+    status: 'ok',
+    summary: calculateSummary(transactions),
+    transactions: transactions,
+    timestamp: Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy-MM-dd HH:mm:ss'),
+  };
+}
+
+function runWebCommand(cmd) {
+  const replyText = handleCommand('Web Dashboard', String(cmd || ''));
+  return { status: 'success', reply: replyText };
 }
 
 function doPost(e) {

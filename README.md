@@ -139,6 +139,16 @@ Jika Anda ingin bisa mencatat transaksi (teks maupun foto bukti transfer) juga m
 
 ---
 
+---
+
+## Langkah 5: Pasang Website Dashboard (`index.html`) di Google Apps Script
+Selain melihat data di Google Sheets, Anda juga bisa membuka **Website Buku Keuangan** yang bersih dan interaktif langsung dari URL `/exec` Anda (tanpa perlu server tambahan atau Vercel):
+- **Fitur Website:** 4 Kartu Ringkasan (*Pemasukan, Tabungan/Investasi, Pengeluaran, Sisa Bulan Ini*), **Peringkat Pengeluaran Terbanyak (`#1`, `#2`, `#3`...)** yang bisa diklik untuk menyaring transaksi, **Grafik Distribusi**, **Posisi Saldo Real-Time (Tunai, Bank, Investasi, Kekayaan)**, **Auto-Refresh 15 detik**, serta tombol **`+ Catat Transaksi`** & **Hapus** langsung dari web.
+- **Cara Pasang:**
+  1. Di editor **Apps Script**, klik **`+` → `HTML`** di sebelah kiri (*Files*) lalu beri nama **`index`** *(otomatis menjadi `index.html`)*.
+  2. Hapus kode bawaannya, lalu salin seluruh isi file `index.html` dari repo/ZIP ini → tekan **`Ctrl + S`**.
+  3. Klik **Deploy → Manage deployments → ikon pensil (Edit) → Version: `New version` → Deploy**.
+  4. Buka langsung **Web app URL (`/exec`)** Anda di browser HP atau laptop — dashboard langsung terbuka otomatis! *(Di Chrome HP, pilih **Add to Home screen** agar tampil seperti aplikasi).*
 ## Panduan Perintah Chat
 
 | Kebutuhan | Contoh Chat | Keterangan |
