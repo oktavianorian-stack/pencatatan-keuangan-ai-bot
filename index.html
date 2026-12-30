@@ -1,0 +1,668 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan Keuangan — Monthly Budget Report</title>
+  <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      background-color: #f4f6f9;
+      color: #212529;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .navbar-brand-box {
+      background-color: #6a1b4d;
+      color: #fff;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+    .kpi-card {
+      border: 1px solid #dee2e6;
+      border-top-width: 4px;
+      border-radius: 8px;
+      background: #fff;
+    }
+    .kpi-income { border-top-color: #198754; }
+    .kpi-saving { border-top-color: #0d6efd; }
+    .kpi-expense { border-top-color: #dc3545; }
+    .kpi-balance { border-top-color: #6a1b4d; }
+    .card-header-maroon {
+      background-color: #6a1b4d;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.85rem;
+      letter-spacing: 0.3px;
+    }
+    .card-header-navy {
+      background-color: #1f4e78;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.85rem;
+      letter-spacing: 0.3px;
+    }
+    .chart-wrap {
+      position: relative;
+      height: 250px;
+    }
+    .table-sm td, .table-sm th {
+      padding: 0.5rem 0.65rem;
+    }
+    .trx-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      color: #6c757d;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top shadow-sm">
+    <div class="container-fluid px-3 px-lg-4">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+        <span class="navbar-brand-box">Rp</span>
+        <span class="fw-bold fs-5">Laporan Keuangan</span>
+      </a>
+
+      <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
+        <select id="monthFilter" class="form-select form-select-sm w-auto fw-semibold">
+          <option value="SEMUA">SEMUA BULAN</option>
+        </select>
+        <button class="btn btn-sm text-white fw-semibold" style="background-color:#6a1b4d" onclick="openAddModal()">
+          + Catat Transaksi
+        </button>
+        <button id="btnRefresh" class="btn btn-sm btn-outline-secondary" onclick="loadDashboard()">
+          Refresh
+        </button>
+        <button class="btn btn-sm btn-outline-dark" onclick="openConfigModal()">
+          API URL
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid px-3 px-lg-4 py-4">
+    <!-- Status & Setup Alert -->
+    <div id="setupBanner" class="alert alert-warning d-none d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2" role="alert">
+      <div>
+        <strong>Belum terhubung ke Google Sheets.</strong> Masukkan URL Web App Apps Script (<code>/exec</code>) Anda untuk menampilkan data.
+      </div>
+      <button class="btn btn-sm btn-warning fw-semibold" onclick="openConfigModal()">Pasang URL Web App</button>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0 fw-bold">Monthly Budget Report</h4>
+      <small id="lastUpdated" class="text-muted">Menunggu sinkronisasi...</small>
+    </div>
+
+    <!-- 4 KPI Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card kpi-card kpi-income shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="text-uppercase text-success fw-bold small">Income</span>
+              <span id="badgePeriod" class="badge bg-light text-dark border">Bulan ini</span>
+            </div>
+            <h3 id="kpiIncome" class="fw-bold mt-2 mb-0">Rp 0</h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card kpi-card kpi-saving shadow-sm h-100">
+          <div class="card-body">
+            <span class="text-uppercase text-primary fw-bold small">Saving / Invest</span>
+            <h3 id="kpiSaving" class="fw-bold mt-2 mb-0">Rp 0</h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card kpi-card kpi-expense shadow-sm h-100">
+          <div class="card-body">
+            <span class="text-uppercase text-danger fw-bold small">Expenses</span>
+            <h3 id="kpiExpenses" class="fw-bold mt-2 mb-0">Rp 0</h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card kpi-card kpi-balance shadow-sm h-100">
+          <div class="card-body">
+            <span class="text-uppercase fw-bold small" style="color:#6a1b4d">Balance (Bulan)</span>
+            <h3 id="kpiBalance" class="fw-bold mt-2 mb-0">Rp 0</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Posisi Saldo & Grafik -->
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-lg-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-header card-header-navy">POSISI SALDO &amp; KEKAYAAN (REAL-TIME)</div>
+          <div class="card-body p-0">
+            <table class="table table-sm mb-0">
+              <tbody>
+                <tr>
+                  <td>Saldo Tunai (Cash)</td>
+                  <td id="walletTunai" class="text-end fw-semibold">Rp 0</td>
+                </tr>
+                <tr>
+                  <td>Saldo Bank (Non-Tunai)</td>
+                  <td id="walletBank" class="text-end fw-semibold">Rp 0</td>
+                </tr>
+                <tr class="table-success">
+                  <td class="fw-bold">Total Saldo Kas</td>
+                  <td id="walletKas" class="text-end fw-bold">Rp 0</td>
+                </tr>
+                <tr>
+                  <td>Total Portofolio Investasi</td>
+                  <td id="walletInvest" class="text-end fw-semibold text-primary">Rp 0</td>
+                </tr>
+                <tr class="table-primary">
+                  <td class="fw-bold">Total Kekayaan (Kas + Invest)</td>
+                  <td id="walletKekayaan" class="text-end fw-bold">Rp 0</td>
+                </tr>
+                <tr>
+                  <td class="text-muted small">Total Transaksi Tercatat</td>
+                  <td id="totalTrxCount" class="text-end text-muted small fw-semibold">0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-header bg-white fw-bold small text-uppercase text-muted">Ringkasan Bulan Terpilih</div>
+          <div class="card-body">
+            <div class="chart-wrap">
+              <canvas id="barChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-header bg-white fw-bold small text-uppercase text-muted">Proporsi Pengeluaran per Kategori</div>
+          <div class="card-body">
+            <div class="chart-wrap">
+              <canvas id="pieChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kategori & Riwayat Transaksi -->
+    <div class="row g-3">
+      <div class="col-12 col-lg-4">
+        <div class="card shadow-sm">
+          <div class="card-header card-header-maroon">PENGELUARAN PER KATEGORI</div>
+          <div class="card-body p-0">
+            <div class="table-responsive" style="max-height: 440px;">
+              <table class="table table-sm table-hover mb-0">
+                <thead class="table-light sticky-top">
+                  <tr>
+                    <th>Kategori</th>
+                    <th class="text-end">Total</th>
+                  </tr>
+                </thead>
+                <tbody id="categoryTableBody">
+                  <tr><td colspan="2" class="text-center text-muted py-3">Belum ada pengeluaran</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-8">
+        <div class="card shadow-sm">
+          <div class="card-header bg-white py-2.5 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="fw-bold">Riwayat Transaksi</span>
+            <div class="d-flex flex-wrap gap-2">
+              <input id="searchInput" type="text" class="form-control form-control-sm" style="width:190px" placeholder="Cari keterangan / ID..." />
+              <select id="typeFilter" class="form-select form-select-sm w-auto">
+                <option value="ALL">Semua Tipe</option>
+                <option value="MASUK">MASUK</option>
+                <option value="KELUAR">KELUAR</option>
+                <option value="INVEST">INVEST</option>
+                <option value="CAIR_INVEST">CAIR_INVEST</option>
+                <option value="MUTASI_MASUK">MUTASI_MASUK</option>
+                <option value="MUTASI_KELUAR">MUTASI_KELUAR</option>
+              </select>
+              <select id="akunFilter" class="form-select form-select-sm w-auto">
+                <option value="ALL">Semua Akun</option>
+                <option value="TUNAI">TUNAI</option>
+                <option value="BANK">BANK</option>
+              </select>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive" style="max-height: 440px;">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light sticky-top">
+                  <tr>
+                    <th>Tanggal</th>
+                    <th>Tipe</th>
+                    <th>Akun</th>
+                    <th>Kategori</th>
+                    <th>Keterangan</th>
+                    <th class="text-end">Nominal</th>
+                    <th class="text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="trxTableBody">
+                  <tr><td colspan="7" class="text-center text-muted py-4">Belum ada data.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Config API URL -->
+  <div class="modal fade" id="configModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Pengaturan URL Apps Script</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label small text-muted">Tempel URL Web App (<code>https://script.google.com/macros/s/.../exec</code>) Anda. URL hanya disimpan di browser perangkat ini.</label>
+          <input id="apiUrlInput" type="url" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn text-white" style="background-color:#6a1b4d" onclick="saveConfigUrl()">Simpan &amp; Muat Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Catat Transaksi -->
+  <div class="modal fade" id="addModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Catat Transaksi Cepat</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Tipe</label>
+              <select id="addTipe" class="form-select">
+                <option value="keluar">KELUAR</option>
+                <option value="masuk">MASUK</option>
+                <option value="invest">INVEST</option>
+                <option value="cair invest">CAIR INVEST</option>
+                <option value="ambil">TARIK TUNAI (Bank→Cash)</option>
+                <option value="setor">SETOR TUNAI (Cash→Bank)</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Akun</label>
+              <select id="addAkun" class="form-select">
+                <option value="cash">TUNAI (Cash)</option>
+                <option value="tf">BANK (Non-Tunai)</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Nominal (Rp)</label>
+            <input id="addNominal" type="number" min="1" class="form-control" placeholder="Contoh: 25000" />
+          </div>
+          <div>
+            <label class="form-label small fw-semibold">Kategori &amp; Keterangan</label>
+            <input id="addKet" type="text" class="form-control" placeholder="Contoh: Makan siang nasi padang" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+          <button type="button" id="btnSubmitAdd" class="btn text-white" style="background-color:#6a1b4d" onclick="submitNewTransaction()">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const STORAGE_KEY = 'keuangan_webapp_url';
+    let allTransactions = [];
+    let barChartInst = null;
+    let pieChartInst = null;
+    let configModalObj = null;
+    let addModalObj = null;
+
+    function getApiUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const fromQuery = params.get('api');
+      if (fromQuery) {
+        localStorage.setItem(STORAGE_KEY, fromQuery);
+        return fromQuery;
+      }
+      return localStorage.getItem(STORAGE_KEY) || '';
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function openConfigModal() {
+      document.getElementById('apiUrlInput').value = getApiUrl();
+      configModalObj.show();
+    }
+
+    function saveConfigUrl() {
+      const val = document.getElementById('apiUrlInput').value.trim();
+      if (!val) return alert('Masukkan URL Web App Apps Script Anda.');
+      localStorage.setItem(STORAGE_KEY, val);
+      configModalObj.hide();
+      loadDashboard();
+    }
+
+    function openAddModal() {
+      addModalObj.show();
+    }
+
+    async function loadDashboard() {
+      const url = getApiUrl();
+      const banner = document.getElementById('setupBanner');
+      if (!url) {
+        banner.classList.remove('d-none');
+        return;
+      }
+      banner.classList.add('d-none');
+
+      const btn = document.getElementById('btnRefresh');
+      btn.textContent = 'Memuat...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=dashboard');
+        const data = await res.json();
+        if (data.status !== 'ok') throw new Error(data.message || 'Gagal memuat data');
+
+        allTransactions = data.transactions || [];
+        document.getElementById('lastUpdated').textContent = 'Terakhir sinkron: ' + (data.timestamp || 'Baru saja');
+        populateMonthFilter();
+        renderDashboard();
+      } catch (err) {
+        alert('Gagal memuat data: ' + err.message + '\nPastikan Code.gs sudah di-deploy versi terbaru.');
+      } finally {
+        btn.textContent = 'Refresh';
+        btn.disabled = false;
+      }
+    }
+
+    function populateMonthFilter() {
+      const sel = document.getElementById('monthFilter');
+      const prev = sel.value;
+      const months = new Set();
+      const nowYm = new Date().toISOString().slice(0, 7);
+      months.add(nowYm);
+      allTransactions.forEach((t) => {
+        if (t.tanggal && t.tanggal.length >= 7) months.add(t.tanggal.slice(0, 7));
+      });
+
+      const sorted = Array.from(months).sort().reverse();
+      sel.innerHTML = '<option value="SEMUA">SEMUA BULAN</option>' +
+        sorted.map((m) => `<option value="${m}">${m}</option>`).join('');
+
+      if (prev && (prev === 'SEMUA' || sorted.includes(prev))) {
+        sel.value = prev;
+      } else {
+        sel.value = nowYm;
+      }
+    }
+
+    function computeStats(list) {
+      let masuk = 0, keluar = 0, investMasuk = 0, investCair = 0;
+      let tunaiIn = 0, tunaiOut = 0, bankIn = 0, bankOut = 0;
+      const catOut = {};
+
+      list.forEach((t) => {
+        const nom = Number(t.nominal) || 0;
+        const isBank = t.akun === 'BANK';
+        if (t.tipe === 'MASUK') {
+          masuk += nom;
+          if (isBank) bankIn += nom; else tunaiIn += nom;
+        } else if (t.tipe === 'KELUAR') {
+          keluar += nom;
+          if (isBank) bankOut += nom; else tunaiOut += nom;
+          const cat = t.kategori || 'Umum';
+          catOut[cat] = (catOut[cat] || 0) + nom;
+        } else if (t.tipe === 'MUTASI_MASUK') {
+          if (isBank) bankIn += nom; else tunaiIn += nom;
+        } else if (t.tipe === 'MUTASI_KELUAR') {
+          if (isBank) bankOut += nom; else tunaiOut += nom;
+        } else if (t.tipe === 'INVEST') {
+          investMasuk += nom;
+          if (isBank) bankOut += nom; else tunaiOut += nom;
+        } else if (t.tipe === 'CAIR_INVEST') {
+          investCair += nom;
+          if (isBank) bankIn += nom; else tunaiIn += nom;
+        }
+      });
+
+      const saldoTunai = tunaiIn - tunaiOut;
+      const saldoBank = bankIn - bankOut;
+      const totalKas = saldoTunai + saldoBank;
+      const totalInvest = investMasuk - investCair;
+
+      return {
+        masuk, keluar, totalInvest,
+        balanceMonth: masuk - totalInvest - keluar,
+        saldoTunai, saldoBank, totalKas,
+        totalKekayaan: totalKas + totalInvest,
+        catOut,
+      };
+    }
+
+    function renderDashboard() {
+      const monthVal = document.getElementById('monthFilter').value;
+      const monthList = monthVal === 'SEMUA'
+        ? allTransactions
+        : allTransactions.filter((t) => (t.tanggal || '').startsWith(monthVal));
+
+      const mStats = computeStats(monthList);
+      const allStats = computeStats(allTransactions);
+
+      document.getElementById('badgePeriod').textContent = monthVal === 'SEMUA' ? 'Semua' : monthVal;
+      document.getElementById('kpiIncome').textContent = formatRupiah(mStats.masuk);
+      document.getElementById('kpiSaving').textContent = formatRupiah(mStats.totalInvest);
+      document.getElementById('kpiExpenses').textContent = formatRupiah(mStats.keluar);
+      document.getElementById('kpiBalance').textContent = formatRupiah(mStats.balanceMonth);
+
+      document.getElementById('walletTunai').textContent = formatRupiah(allStats.saldoTunai);
+      document.getElementById('walletBank').textContent = formatRupiah(allStats.saldoBank);
+      document.getElementById('walletKas').textContent = formatRupiah(allStats.totalKas);
+      document.getElementById('walletInvest').textContent = formatRupiah(allStats.totalInvest);
+      document.getElementById('walletKekayaan').textContent = formatRupiah(allStats.totalKekayaan);
+      document.getElementById('totalTrxCount').textContent = allTransactions.length;
+
+      renderCategoryTable(mStats.catOut);
+      renderCharts(mStats);
+      renderTable(monthList);
+    }
+
+    function renderCategoryTable(catOut) {
+      const tbody = document.getElementById('categoryTableBody');
+      const entries = Object.entries(catOut).sort((a, b) => b[1] - a[1]);
+      if (entries.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="2" class="text-center text-muted py-3">Belum ada pengeluaran</td></tr>';
+        return;
+      }
+      tbody.innerHTML = entries.map(([cat, val]) => `
+        <tr>
+          <td>${cat}</td>
+          <td class="text-end fw-semibold text-danger">${formatRupiah(val)}</td>
+        </tr>`).join('');
+    }
+
+    function renderCharts(mStats) {
+      if (barChartInst) barChartInst.destroy();
+      barChartInst = new Chart(document.getElementById('barChart'), {
+        type: 'bar',
+        data: {
+          labels: ['Income', 'Saving', 'Expenses'],
+          datasets: [{
+            data: [mStats.masuk, mStats.totalInvest, mStats.keluar],
+            backgroundColor: ['#198754', '#0d6efd', '#dc3545'],
+            borderRadius: 6,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } },
+        },
+      });
+
+      const entries = Object.entries(mStats.catOut).sort((a, b) => b[1] - a[1]);
+      if (pieChartInst) pieChartInst.destroy();
+      pieChartInst = new Chart(document.getElementById('pieChart'), {
+        type: 'doughnut',
+        data: {
+          labels: entries.length ? entries.map((e) => e[0]) : ['Kosong'],
+          datasets: [{
+            data: entries.length ? entries.map((e) => e[1]) : [1],
+            backgroundColor: entries.length
+              ? ['#6a1b4d', '#dc3545', '#fd7e14', '#198754', '#0d6efd', '#6f42c1', '#20c997', '#0dcaf0', '#ffc107', '#6c757d']
+              : ['#e9ecef'],
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '55%',
+          plugins: {
+            legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } },
+          },
+        },
+      });
+    }
+
+    function renderTable(monthList) {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const typeF = document.getElementById('typeFilter').value;
+      const akunF = document.getElementById('akunFilter').value;
+
+      const filtered = monthList.filter((t) => {
+        if (typeF !== 'ALL' && t.tipe !== typeF) return false;
+        if (akunF !== 'ALL' && t.akun !== akunF) return false;
+        if (q) {
+          const hay = `${t.id} ${t.kategori} ${t.keterangan} ${t.tanggal}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).slice().reverse();
+
+      const tbody = document.getElementById('trxTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Tidak ada transaksi yang cocok.</td></tr>';
+        return;
+      }
+
+      const badgeMap = {
+        MASUK: 'bg-success',
+        KELUAR: 'bg-danger',
+        INVEST: 'bg-primary',
+        CAIR_INVEST: 'bg-info text-dark',
+        MUTASI_MASUK: 'bg-warning text-dark',
+        MUTASI_KELUAR: 'bg-warning text-dark',
+      };
+
+      tbody.innerHTML = filtered.slice(0, 120).map((t) => {
+        const cls = badgeMap[t.tipe] || 'bg-secondary';
+        return `
+          <tr>
+            <td class="text-nowrap">
+              <div>${t.tanggal}</div>
+              <div class="trx-id">${t.id}</div>
+            </td>
+            <td><span class="badge ${cls}">${t.tipe}</span></td>
+            <td class="fw-semibold small">${t.akun}</td>
+            <td>${t.kategori}</td>
+            <td>${t.keterangan}</td>
+            <td class="text-end fw-bold text-nowrap">${formatRupiah(t.nominal)}</td>
+            <td class="text-center">
+              <button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="deleteTrx('${t.id}')" title="Hapus">Hapus</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    async function sendWebCommand(cmd) {
+      const url = getApiUrl();
+      if (!url) return alert('Atur API URL terlebih dahulu.');
+      const res = await fetch(url, {
+        method: 'POST',
+        body: JSON.stringify({ source: 'web', command: cmd }),
+      });
+      return res.json();
+    }
+
+    async function submitNewTransaction() {
+      const tipe = document.getElementById('addTipe').value;
+      const akun = document.getElementById('addAkun').value;
+      const nominal = document.getElementById('addNominal').value;
+      const ket = document.getElementById('addKet').value.trim();
+
+      if (!nominal || Number(nominal) <= 0) return alert('Isi nominal yang valid.');
+      const cmd = (tipe === 'ambil' || tipe === 'setor')
+        ? `${tipe} ${nominal} ${ket}`
+        : `${tipe} ${nominal} ${ket || 'umum'} ${akun}`;
+
+      const btn = document.getElementById('btnSubmitAdd');
+      btn.textContent = 'Menyimpan...';
+      btn.disabled = true;
+      try {
+        await sendWebCommand(cmd);
+        addModalObj.hide();
+        document.getElementById('addNominal').value = '';
+        document.getElementById('addKet').value = '';
+        await loadDashboard();
+      } catch (err) {
+        alert('Gagal menyimpan: ' + err.message);
+      } finally {
+        btn.textContent = 'Simpan';
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteTrx(id) {
+      if (!confirm(`Hapus transaksi ${id}?`)) return;
+      try {
+        await sendWebCommand('hapus ' + id);
+        await loadDashboard();
+      } catch (err) {
+        alert('Gagal menghapus: ' + err.message);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      configModalObj = new bootstrap.Modal(document.getElementById('configModal'));
+      addModalObj = new bootstrap.Modal(document.getElementById('addModal'));
+      document.getElementById('monthFilter').addEventListener('change', renderDashboard);
+      document.getElementById('searchInput').addEventListener('input', renderDashboard);
+      document.getElementById('typeFilter').addEventListener('change', renderDashboard);
+      document.getElementById('akunFilter').addEventListener('change', renderDashboard);
+      loadDashboard();
+    });
+  </script>
+</body>
+</html>
