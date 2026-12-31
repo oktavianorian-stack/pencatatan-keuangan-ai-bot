@@ -113,7 +113,7 @@ function setupSheet() {
     monthOptions.push(Utilities.formatDate(d, CONFIG.TIMEZONE, 'yyyy-MM'));
   }
 
-  // 1. Header & Dropdown Month (B1:B2) + Judul Besar (C1:I2)
+  // 1. Header & Dropdown Month (B1:B2) + Siklus Tgl (C1:C2) + Judul Besar (D1:I2)
   sheetSummary.getRange('B1').setValue('Month').setFontWeight('bold').setFontSize(10).setFontColor('#555555');
   const monthRule = SpreadsheetApp.newDataValidation()
     .requireValueInList(monthOptions, true)
@@ -121,6 +121,7 @@ function setupSheet() {
     .build();
   sheetSummary
     .getRange('B2')
+    .setNumberFormat('@')
     .setValue(currentMonth)
     .setDataValidation(monthRule)
     .setFontWeight('bold')
@@ -129,8 +130,28 @@ function setupSheet() {
     .setBackground('#f3e5f5')
     .setBorder(true, true, true, true, false, false, maroon, SpreadsheetApp.BorderStyle.SOLID);
 
+  sheetSummary.getRange('C1').setValue('Siklus Tgl').setFontWeight('bold').setFontSize(10).setFontColor('#555555');
+  const cycleOptions = [];
+  for (let d = 1; d <= 31; d++) {
+    cycleOptions.push(String(d));
+  }
+  const cycleRule = SpreadsheetApp.newDataValidation()
+    .requireValueInList(cycleOptions, true)
+    .setAllowInvalid(true)
+    .build();
   sheetSummary
-    .getRange('C1:I2')
+    .getRange('C2')
+    .setValue(1)
+    .setDataValidation(cycleRule)
+    .setNumberFormat('0')
+    .setFontWeight('bold')
+    .setFontSize(11)
+    .setHorizontalAlignment('center')
+    .setBackground('#e0f2fe')
+    .setBorder(true, true, true, true, false, false, navy, SpreadsheetApp.BorderStyle.SOLID);
+
+  sheetSummary
+    .getRange('D1:I2')
     .merge()
     .setValue('Monthly Budget Report')
     .setFontSize(22)
@@ -139,9 +160,29 @@ function setupSheet() {
     .setVerticalAlignment('middle')
     .setFontColor('#1a1a1a');
 
+  // Helper Start Date (K5) & End Date (K6) mendukung Siklus Tgl 1..31 (sama persis dengan Website)
+  const baseMonthExpr = 'DATE(IF(ISNUMBER(B2),YEAR(B2),VALUE(LEFT(B2,4))),IF(ISNUMBER(B2),MONTH(B2),VALUE(RIGHT(B2,2))),1)';
+  const prevMonthExpr = `EDATE(${baseMonthExpr},-1)`;
+  sheetSummary
+    .getRange('K5')
+    .setFormula(`=IF(B2="SEMUA",DATE(2000,1,1),IF(N(C2)<=1,${baseMonthExpr},MIN(${prevMonthExpr}+N(C2)-1,EOMONTH(${prevMonthExpr},0))))`)
+    .setFontColor('#ffffff');
+  sheetSummary
+    .getRange('K6')
+    .setFormula(`=IF(B2="SEMUA",DATE(2099,12,31),IF(N(C2)<=1,EOMONTH($K$5,0),MIN(${baseMonthExpr}+N(C2)-1,EOMONTH(${baseMonthExpr},0))-1))`)
+    .setFontColor('#ffffff');
+
+  sheetSummary
+    .getRange('B3:I3')
+    .merge()
+    .setFormula('=IF(B2="SEMUA","Menampilkan seluruh periode transaksi","Periode aktif: "&TEXT($K$5,"yyyy-mm-dd")&" s/d "&TEXT($K$6,"yyyy-mm-dd"))')
+    .setFontSize(9)
+    .setFontColor('#475569')
+    .setHorizontalAlignment('left');
+
   // 2. Empat Kartu KPI Bulanan: Income | Saving | Expenses | Balance
-  const startDt = 'DATE(VALUE(LEFT(B2,4)),VALUE(RIGHT(B2,2)),1)';
-  const endDt = `EOMONTH(${startDt},0)`;
+  const startDt = '$K$5';
+  const endDt = '$K$6';
   const sumByMonth = (tipe) =>
     `IF(B2="SEMUA",SUMIF(${t}!E:E,"${tipe}",${t}!H:H),SUMIFS(${t}!H:H,${t}!E:E,"${tipe}",${t}!B:B,">="&${startDt},${t}!B:B,"<="&${endDt}))`;
 
