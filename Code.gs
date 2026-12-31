@@ -431,11 +431,32 @@ function logoutWeb(token) {
   return { status: 'ok' };
 }
 
+function getTrxVersion() {
+  const cache = CacheService.getScriptCache();
+  let v = cache.get('trx_version');
+  if (!v) {
+    v = String(Date.now());
+    cache.put('trx_version', v, 21600);
+  }
+  return v;
+}
+
+function bumpTrxVersion() {
+  CacheService.getScriptCache().put('trx_version', String(Date.now()), 21600);
+}
+
+function checkDataUpdate(token, clientVersion) {
+  verifyWebSession(token);
+  const current = getTrxVersion();
+  return { changed: current !== String(clientVersion || ''), version: current };
+}
+
 function getDashboardData(token) {
   verifyWebSession(token);
   const transactions = getAllTransactions();
   return {
     status: 'ok',
+    version: getTrxVersion(),
     summary: calculateSummary(transactions),
     transactions: transactions,
     timestamp: Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy-MM-dd HH:mm:ss'),
@@ -593,6 +614,8 @@ function doPost(e) {
       replyText = handleCommand(senderLabel, message);
     }
 
+    try { lock.releaseLock(); } catch (_) {}
+
     if (CONFIG.AUTO_REPLY && replyText) {
       if (payload.source === 'telegram' && CONFIG.TELEGRAM_BOT_TOKEN && payload.chatId) {
         sendTelegramReply(payload.chatId, replyText);
@@ -614,7 +637,7 @@ function doPost(e) {
     Logger.log('Error doPost: ' + err.stack);
     return HtmlService.createHtmlOutput('OK');
   } finally {
-    lock.releaseLock();
+    try { lock.releaseLock(); } catch (_) {}
   }
 }
 
@@ -1041,7 +1064,7 @@ function parseNominal(raw) {
     str = str.slice(0, -1);
   }
 
-  if (multiplier === 1) {
+  if (multiplier === 1 || /^\d{1,3}([.,]\d{3})+$/.test(str)) {
     str = str.replace(/[.,]/g, '');
   } else {
     str = str.replace(',', '.');
@@ -1081,6 +1104,7 @@ function saveTransaction(sender, trx) {
 
   const lastRow = sheet.getLastRow();
   sheet.getRange(lastRow, 8).setNumberFormat('"Rp "#,##0');
+  bumpTrxVersion();
 
   return trxId;
 }
@@ -1126,6 +1150,7 @@ function saveMutasiTransaction(sender, mutasi) {
     mutasi.keAkun,
   ]);
   sheet.getRange(sheet.getLastRow(), 8).setNumberFormat('"Rp "#,##0');
+  bumpTrxVersion();
 
   return trxId;
 }
@@ -1164,6 +1189,7 @@ function deleteTransactionCommand(targetId) {
   for (let i = 0; i < rowsToDelete.length; i++) {
     sheet.deleteRow(rowsToDelete[i]);
   }
+  bumpTrxVersion();
   const summary = calculateSummary();
 
   return (
@@ -1211,6 +1237,7 @@ function editTransactionCommand(targetId, newInputText) {
     [parsed.tipe, parsed.kategori, parsed.keterangan, parsed.nominal, parsed.akun],
   ]);
   sheet.getRange(targetRow, 8).setNumberFormat('"Rp "#,##0');
+  bumpTrxVersion();
 
   const summary = calculateSummary();
   return (
